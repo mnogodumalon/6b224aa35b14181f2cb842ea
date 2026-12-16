@@ -41,6 +41,13 @@ export type MessageFieldKey<E extends EntityKey> = E extends keyof MessageFields
 
 export const REQUIRED_MESSAGES: { [E in EntityKey]?: Partial<Record<MessageFieldKey<E>, string>> } = {
   // <custom:messages>
+  standorte: { bezeichnung: "Bitte eine Bezeichnung eingeben." },
+  bienenvoelker: { volksbezeichnung: "Bitte eine Volksbezeichnung eingeben.", status: "Bitte den Status wählen." },
+  honigernten: { erntedatum: "Bitte das Erntedatum wählen.", honigsorte: "Bitte die Honigsorte wählen.", erntemenge_kg: "Bitte die Erntemenge in kg eingeben.", chargennummer: "Bitte die Chargennummer eingeben." },
+  kunden: { firmenname: "Bitte den Firmennamen eingeben.", strasse: "Bitte die Straße eingeben.", hausnummer: "Bitte die Hausnummer eingeben.", plz: "Bitte die Postleitzahl eingeben.", ort: "Bitte den Ort eingeben." },
+  honigprodukte: { honigsorte: "Bitte die Honigsorte wählen.", gebinde: "Bitte das Gebinde wählen.", preis_netto: "Bitte den Nettopreis eingeben.", umsatzsteuersatz: "Bitte den Umsatzsteuersatz wählen.", bezeichnung: "Bitte eine Bezeichnung eingeben." },
+  rechnungen: { kunde: "Bitte einen Kunden auswählen.", rechnungsdatum: "Bitte das Rechnungsdatum wählen.", status: "Bitte den Status wählen.", rechnungsnummer: "Bitte die Rechnungsnummer eingeben." },
+  rechnungspositionen: { rechnung: "Bitte eine Rechnung auswählen.", produkt: "Bitte ein Produkt auswählen.", menge: "Bitte die Menge eingeben.", einzelpreis_netto: "Bitte den Nettopreis eingeben.", umsatzsteuersatz: "Bitte den Umsatzsteuersatz wählen." },
   // </custom:messages>
 };
 
