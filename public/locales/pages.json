@@ -1,0 +1,39 @@
+{
+  "pages": {
+    "en": {
+      "Aktive Völker je Standort": "Active colonies by location",
+      "Bald fällig": "Due soon",
+      "Bezahlt {0}": "Paid {0}",
+      "Den Status änderst du über den passenden Ablauf — er öffnet sich jetzt.": "You change the status via the appropriate workflow — it opens now.",
+      "Erntemenge (kg)": "Harvest quantity (kg)",
+      "Erntemenge je Honigsorte": "Harvest quantity by honey variety",
+      "Fällig in 7 Tagen": "Due in 7 days",
+      "Honigernte erfassen": "Record honey harvest",
+      "Honigsorte": "Honey variety",
+      "Keine Zahlung in den nächsten 14 Tagen fällig.": "No payment due in the next 14 days.",
+      "Kunde": "Customer",
+      "Leg los: erfasse deine erste Honigernte oder schreibe eine Rechnung.": "Get started: record your first honey harvest or write an invoice.",
+      "Neue Rechnung": "New invoice",
+      "Noch keine Ernte erfasst.": "No harvest recorded yet.",
+      "Noch zu versenden": "Still to be sent",
+      "Offene Forderungen": "Outstanding receivables",
+      "Rechnung versenden": "Send invoice",
+      "Standort": "Location",
+      "Umsatz je Honigsorte": "Revenue by honey variety",
+      "Umsatz je Kunde": "Revenue by customer",
+      "Umsatz netto": "Net revenue",
+      "Versenden": "Send",
+      "Versendet": "Sent",
+      "Zahlung erfassen": "Record payment",
+      "Zuletzt geerntet": "Last harvested",
+      "Zuletzt geerntet: {0} ({1}).": "Last harvested: {0} ({1}).",
+      "fällig": "due",
+      "{0} — Ablauf gestartet": "{0} — workflow started",
+      "{0} — Rechnungen noch offen.": "{0} — invoices still open.",
+      "{0} — Zahlung überfällig.": "{0} — payment overdue.",
+      "Überfällige zeigen": "Show overdue",
+      "— {0} überfällig, zusammen {1}. Älteste Fälligkeit: {2}.": "— {0} overdue, totaling {1}. Oldest due date: {2}."
+    }
+  },
+  "v": 1
+}

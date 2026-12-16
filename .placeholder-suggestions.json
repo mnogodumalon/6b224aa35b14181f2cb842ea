@@ -1,0 +1,65 @@
+{
+  "StandorteDialog.tsx": {
+    "bezeichnung": "z. B. Bienenstand Waldrand",
+    "strasse": "z. B. Lindenweg",
+    "hausnummer": "z. B. 12a",
+    "plz": "z. B. 79098",
+    "ort": "z. B. Freiburg",
+    "anzahl_stoecke": "z. B. 12",
+    "notizen": "Besonderheiten zum Standort"
+  },
+  "BienenvoelkerDialog.tsx": {
+    "volksbezeichnung": "z. B. Volk Sonnenhang 1",
+    "standort": "Welcher Standort?",
+    "stocknummer": "z. B. ST-042",
+    "koenigin_baujahr": "z. B. 2024",
+    "bemerkungen": "Besonderheiten zum Volk"
+  },
+  "HonigerntenDialog.tsx": {
+    "erntedatum": "Wann wurde geerntet?",
+    "standort": "Welcher Standort?",
+    "voelker": "Welche Völker waren beteiligt?",
+    "honigsorte": "z. B. Blütenhonig, Waldhonig",
+    "erntemenge_kg": "z. B. 25",
+    "wassergehalt": "z. B. 17",
+    "chargennummer": "z. B. CH-2026-001",
+    "bemerkungen": "Besonderheiten zur Ernte"
+  },
+  "KundenDialog.tsx": {
+    "firmenname": "z. B. Bienenhof Müller GmbH",
+    "ansprechpartner_vorname": "z. B. Anna",
+    "ansprechpartner_nachname": "z. B. Schmidt",
+    "email": "z. B. info@bienenhof.de",
+    "strasse": "z. B. Lindenweg",
+    "hausnummer": "z. B. 12a",
+    "plz": "z. B. 79098",
+    "ort": "z. B. Freiburg",
+    "ust_idnr": "z. B. DE123456789",
+    "zahlungsziel_tage": "z. B. 14",
+    "notizen": "Besonderheiten zum Kunden"
+  },
+  "HonigprodukteDialog.tsx": {
+    "artikelnummer": "z. B. HO-2026-001",
+    "honigsorte": "z. B. Blütenhonig, Waldhonig",
+    "gebinde": "z. B. Glas 500 g, Eimer 5 kg",
+    "preis_netto": "z. B. 6,50",
+    "bezeichnung": "z. B. Sommerblütenhonig cremig"
+  },
+  "RechnungenDialog.tsx": {
+    "kunde": "Welcher Kunde?",
+    "rechnungsdatum": "Wann wurde sie ausgestellt?",
+    "lieferdatum": "Wann wurde geliefert?",
+    "faelligkeitsdatum": "Bis wann ist sie fällig?",
+    "zahlungsdatum": "Wann wurde bezahlt?",
+    "hinweistext": "Hinweis für den Kunden",
+    "rechnungsnummer": "z. B. RE-2026-001"
+  },
+  "RechnungspositionenDialog.tsx": {
+    "rechnung": "Welche Rechnung?",
+    "produkt": "Welches Produkt?",
+    "ernte": "Welche Charge?",
+    "positionsbeschreibung": "z. B. Waldhonig 500 g",
+    "menge": "z. B. 12",
+    "einzelpreis_netto": "z. B. 7,50"
+  }
+}
