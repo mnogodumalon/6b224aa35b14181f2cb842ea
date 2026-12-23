@@ -356,7 +356,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="kunde">{labelFor('kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="kunde"
-          placeholder="Welcher Kunde?"
+          placeholder=""
           items={kundenListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('kunden', r.fields as Record<string, unknown>) || r.record_id,
@@ -376,7 +376,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="rechnungsdatum">{labelFor('rechnungsdatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="rechnungsdatum"
-          placeholder="Wann wurde sie ausgestellt?"
+          placeholder=""
           mode="date"
           value={fields.rechnungsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, rechnungsdatum: v ?? undefined }))}
@@ -392,7 +392,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="lieferdatum">{labelFor('lieferdatum')}</Label>
         <DatePicker
           id="lieferdatum"
-          placeholder="Wann wurde geliefert?"
+          placeholder=""
           mode="date"
           value={fields.lieferdatum ?? null}
           onChange={v => setFields(f => ({ ...f, lieferdatum: v ?? undefined }))}
@@ -404,7 +404,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="faelligkeitsdatum">{labelFor('faelligkeitsdatum')}</Label>
         <DatePicker
           id="faelligkeitsdatum"
-          placeholder="Bis wann ist sie fällig?"
+          placeholder=""
           mode="date"
           value={fields.faelligkeitsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, faelligkeitsdatum: v ?? undefined }))}
@@ -491,7 +491,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="zahlungsdatum">{labelFor('zahlungsdatum')}</Label>
         <DatePicker
           id="zahlungsdatum"
-          placeholder="Wann wurde bezahlt?"
+          placeholder=""
           mode="date"
           value={fields.zahlungsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, zahlungsdatum: v ?? undefined }))}
@@ -503,7 +503,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="hinweistext">{labelFor('hinweistext')}</Label>
         <Textarea
           id="hinweistext"
-          placeholder="Hinweis für den Kunden"
+          placeholder=""
           value={fields.hinweistext ?? ''}
           onChange={e => setFields(f => ({ ...f, hinweistext: e.target.value }))}
           rows={3}
@@ -515,7 +515,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="rechnungsnummer">{labelFor('rechnungsnummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="rechnungsnummer"
-          placeholder="z. B. RE-2026-001"
+          placeholder=""
           value={fields.rechnungsnummer ?? ''}
           onChange={e => setFields(f => ({ ...f, rechnungsnummer: e.target.value }))}
           required

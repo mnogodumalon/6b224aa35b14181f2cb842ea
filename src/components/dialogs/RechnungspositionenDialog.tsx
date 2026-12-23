@@ -411,7 +411,7 @@ export function RechnungspositionenDialog({ open, onClose, onSubmit, defaultValu
         <Label htmlFor="rechnung">{labelFor('rechnung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="rechnung"
-          placeholder="Welche Rechnung?"
+          placeholder=""
           items={rechnungenListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('rechnungen', r.fields as Record<string, unknown>) || r.record_id,
@@ -431,7 +431,7 @@ export function RechnungspositionenDialog({ open, onClose, onSubmit, defaultValu
         <Label htmlFor="produkt">{labelFor('produkt')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="produkt"
-          placeholder="Welches Produkt?"
+          placeholder=""
           items={honigprodukteListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('honigprodukte', r.fields as Record<string, unknown>) || r.record_id,
@@ -451,7 +451,7 @@ export function RechnungspositionenDialog({ open, onClose, onSubmit, defaultValu
         <Label htmlFor="ernte">{labelFor('ernte')}</Label>
         <Combobox
           id="ernte"
-          placeholder="Welche Charge?"
+          placeholder=""
           items={honigerntenListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('honigernten', r.fields as Record<string, unknown>) || r.record_id,
@@ -468,7 +468,7 @@ export function RechnungspositionenDialog({ open, onClose, onSubmit, defaultValu
         <Label htmlFor="positionsbeschreibung">{labelFor('positionsbeschreibung')}</Label>
         <Input
           id="positionsbeschreibung"
-          placeholder="z. B. Waldhonig 500 g"
+          placeholder=""
           value={fields.positionsbeschreibung ?? ''}
           onChange={e => setFields(f => ({ ...f, positionsbeschreibung: e.target.value }))}
         />
@@ -483,7 +483,7 @@ export function RechnungspositionenDialog({ open, onClose, onSubmit, defaultValu
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'menge')}
-          placeholder="z. B. 12"
+          placeholder=""
           value={fields.menge !== undefined ? fields.menge : (computedValues['menge'] ?? '')}
           onChange={e => setFields(f => ({ ...f, menge: clampNumberValue(formEnhancements, 'menge', e.target.value) }))}
         />
@@ -501,7 +501,7 @@ export function RechnungspositionenDialog({ open, onClose, onSubmit, defaultValu
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'einzelpreis_netto')}
-          placeholder="z. B. 7,50"
+          placeholder=""
           value={fields.einzelpreis_netto !== undefined ? fields.einzelpreis_netto : (computedValues['einzelpreis_netto'] ?? '')}
           onChange={e => setFields(f => ({ ...f, einzelpreis_netto: clampNumberValue(formEnhancements, 'einzelpreis_netto', e.target.value) }))}
         />

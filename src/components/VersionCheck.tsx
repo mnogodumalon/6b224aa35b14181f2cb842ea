@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, Fragment } from 'react';
+import { EMBEDDED, appUrl } from '@/lib/host';
 import { toast } from 'sonner';
 import { IconRefresh, IconHistory, IconLoader, IconChevronDown, IconCheck, IconClock, IconArrowBackUp, IconSparkles, IconMessageCircle, IconGitBranch, IconArrowLeft, IconFlask } from '@tabler/icons-react';
 import {
@@ -11,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { t, localeTag } from '@/i18n';
+import { usePermissions } from '@/lib/permissions';
 
 const APPGROUP_ID = '6b224aa35b14181f2cb842ea';
 const UPDATE_ENDPOINT = '/claude/build/update';
@@ -100,7 +102,7 @@ function deploymentMeta(source: string | undefined): { icon: typeof IconArrowBac
 
 async function fetchDeployedVersion(): Promise<DeployedVersion | null> {
   try {
-    const res = await fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' });
+    const res = await fetch(`${appUrl('version.json')}?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -186,6 +188,9 @@ export function VersionCheck() {
   // Entwickler/Beta-Toggles leben im aufklappbaren Versions-Panel statt in
   // der Nav — normale Nutzer brauchen sie nie, Entwickler suchen sie hier.
   const { devMode, setDevMode, betaMode, setBetaMode } = useAssistantFlags();
+  // update, roll back and the switches behind the version are an administrator's doors
+  // (rights stage 1): anybody else reads the version, nothing opens
+  const { admin } = usePermissions();
   const [status, setStatus] = useState<Status>('loading');
   const [deployedVersion, setDeployedVersion] = useState('');
   const [deployedCommit, setDeployedCommit] = useState('');
@@ -249,7 +254,7 @@ export function VersionCheck() {
     (async () => {
       try {
         const [deployedRes, serviceRes] = await Promise.all([
-          fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' }),
+          fetch(`${appUrl('version.json')}?t=${Date.now()}`, { cache: 'no-store' }),
           fetch(VERSION_ENDPOINT, { credentials: 'include' }),
         ]);
         if (cancelled) return;
@@ -280,7 +285,9 @@ export function VersionCheck() {
 
     function notifyFresh(structureChanged: boolean) {
       const dialogOpen = !!document.querySelector('[role="dialog"]');
-      if (document.hidden && !dialogOpen) {
+      // Inside the app shell a reload takes the whole shell with it, whatever the
+      // owner has open in another section: there it is always offered, never done.
+      if (!EMBEDDED && document.hidden && !dialogOpen) {
         window.location.reload();
         return;
       }
@@ -390,7 +397,12 @@ export function VersionCheck() {
         credentials: 'include',
         body: JSON.stringify({ appgroup_id: APPGROUP_ID, fix_errors: true }),
       });
-      if (!resp.ok || !resp.body) { setStatus('error'); return; }
+      if (!resp.ok || !resp.body) {
+        // 403: the service lets only the application's administrators update (since 21.12.2026) — say so
+        if (resp.status === 403) setStatusMessage(t('vc_admin_only'));
+        setStatus('error');
+        return;
+      }
       const reader = resp.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -485,7 +497,12 @@ export function VersionCheck() {
         setRollbackTarget(null);
         return;
       }
-      if (!resp.ok) { setStatus('error'); setRollbackTarget(null); return; }
+      if (!resp.ok) {
+        if (resp.status === 403) setStatusMessage(t('vc_admin_only'));
+        setStatus('error');
+        setRollbackTarget(null);
+        return;
+      }
 
       // Verify in two dimensions:
       //   - deployed_at must have rotated (S3 actually got the new file)
@@ -531,8 +548,15 @@ export function VersionCheck() {
 
   return (
     <div>
+      {!admin && (
+        <p className="flex items-center gap-1.5 w-full px-2 py-2 text-xs text-muted-foreground" data-version-readonly="">
+          <IconClock size={13} className="shrink-0" />
+          {deployedVersion ? `v${deployedVersion}` : '—'}
+          {deployedCommit && <span className="text-muted-foreground/50">({deployedCommit})</span>}
+        </p>
+      )}
       {/* Version button — toggles panel */}
-      <button
+      {admin && <button
         onClick={() => {
           const next = !showPanel;
           setShowPanel(next);
@@ -546,7 +570,7 @@ export function VersionCheck() {
           {deployedCommit && <span className="text-muted-foreground/50">({deployedCommit})</span>}
         </span>
         <IconChevronDown size={13} className={`shrink-0 transition-transform ${showPanel ? 'rotate-180' : ''}`} />
-      </button>
+      </button>}
 
       {/* Build-Karte: ein Fremd-Build läuft — ersetzt den Update-Button,
           denn ein Update-Klick würde jetzt ohnehin nur vorgemerkt. */}
@@ -569,7 +593,7 @@ export function VersionCheck() {
       )}
 
       {/* Update banner */}
-      {updateAvailable && !showPanel && buildPct === null && (
+      {admin && updateAvailable && !showPanel && buildPct === null && (
         <button
           onClick={() => setUpdateDialogOpen(true)}
           className="flex items-center gap-2 mx-3 mt-1 px-3 py-1.5 w-[calc(100%-1.5rem)] rounded-lg text-xs font-medium text-info bg-secondary border border-info-border hover:bg-info-border/40 transition-colors"
@@ -580,7 +604,7 @@ export function VersionCheck() {
       )}
 
       {/* Versions panel */}
-      {showPanel && (() => {
+      {admin && showPanel && (() => {
         // Group deployments by branch
         const grouped = new Map<string, Deployment[]>();
         for (const d of deployments) {

@@ -14,6 +14,7 @@
 //      file stays language-free.
 
 import { Sentry } from '@/lib/sentry';
+import { appBase } from '@/lib/host';
 import { LOOKUP_OPTIONS, geoForWire } from '@/types/app';
 import { withConsent } from '@/lib/consent';
 import { setFieldPolicy, type FieldPolicy } from '@/lib/journey/policy';
@@ -115,6 +116,8 @@ export interface PublicPageConfig {
    *  is no page-wide grant. A link without (or with dead) doors opens nothing: PublicPage
    *  shows „Dieser Link ist nicht mehr gültig“ before the page's own code runs. */
   door_only?: boolean;
+  /** „Darstellung" (0.0.687): dark | auto only after a clean colour check of the view; absent = light. */
+  scheme?: 'dark' | 'auto';
   door_per_record?: {
     entity: string;
     app_id: string;
@@ -213,7 +216,7 @@ async function loadArtifactConfig(): Promise<PublicPagesConfig | null> {
 
 async function fetchArtifactConfig(): Promise<PublicPagesConfig | null> {
   try {
-    const base = window.location.href.split('#')[0];
+    const base = appBase();
     const res = await fetch(new URL('public-pages.json', base).toString(), { cache: 'no-store' });
     if (!res.ok) return null;
     const cfg = await res.json();

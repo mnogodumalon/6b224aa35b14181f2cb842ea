@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { byId } from '@/lib/host';
 import { IconLoader2 } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Bound } from '@/components/blocks/Bound';
@@ -75,7 +76,7 @@ export function InlineCreate({ entity, port, fields, initial, title, onCreated, 
   // can start at once (and a screen reader lands inside the group).
   useEffect(() => {
     const first = keys[0];
-    if (first) document.getElementById(form.fieldId(first))?.focus();
+    if (first) byId(form.fieldId(first))?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
 

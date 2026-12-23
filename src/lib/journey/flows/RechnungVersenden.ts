@@ -26,6 +26,7 @@
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} undo={flow.undo} />}
  *   </IntentWizardShell>
  */
+import { replaceRoute, routeHash } from '@/lib/host';
 import { useEffect, useRef, useState } from 'react';
 import { readJourneyExtra, writeJourneyExtra } from '@/lib/journey/draft';
 import { DOOR_PARENTS, nounOne } from '@/config/plan';
@@ -113,11 +114,11 @@ function hasValues(form: StepForm): boolean {
 // address opens the flow on the same record (J-8). replaceState: no navigation.
 function mirrorRecordParam(id: string | null): void {
   try {
-    const [base, query = ''] = window.location.hash.split('?');
+    const [base, query = ''] = routeHash().split('?');
     const q = new URLSearchParams(query);
     if (id) q.set('record', id); else q.delete('record');
     const qs = q.toString();
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${base}${qs ? `?${qs}` : ''}`);
+    replaceRoute(`${base.slice(1)}${qs ? `?${qs}` : ''}`);
   } catch {
     /* ignore */
   }
@@ -203,7 +204,7 @@ export function useRechnungVersendenFlow(options: RechnungVersendenFlowOptions =
   // a typed field takes the value while it is empty (a draft wins), a pick
   // loads the record, takes it into the pick and selects it WITH its name.
   // `initial` with a bare record id gets its name the same way.
-  const [linkedParams] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? ''));
+  const [linkedParams] = useState(() => new URLSearchParams(routeHash().split('?')[1] ?? ''));
   useEffect(() => {
     let on = true;
     const coerce = (form: StepForm, key: string, raw: string): unknown => {
@@ -237,7 +238,7 @@ export function useRechnungVersendenFlow(options: RechnungVersendenFlowOptions =
   // pick and selected — when this flow may change it at all (the pick's rule).
   // After a reload the pick comes back the same way: from the address, else
   // from the draft's side data (J-8).
-  const [linkedId] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('record')
+  const [linkedId] = useState(() => new URLSearchParams(routeHash().split('?')[1] ?? '').get('record')
     ?? readJourneyExtra<string>('rechnung-versenden', 'target:rechnungen'));
   useEffect(() => {
     if (!linkedId) return;
@@ -249,7 +250,7 @@ export function useRechnungVersendenFlow(options: RechnungVersendenFlowOptions =
       targets.rechnungen.onSelect(rec.id);
       // the link named the record — start after the steps that pick it, without the start screen
       const after = Math.max(...Object.keys(targets).map(k => steps[k] ?? 1)) + 1;
-      if (new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('record') === linkedId) requestWizardStep(after);
+      if (new URLSearchParams(routeHash().split('?')[1] ?? '').get('record') === linkedId) requestWizardStep(after);
     }).catch(() => { if (on) reportReadFailure('rechnung-versenden:linked', 'rechnungen'); });
     return () => { on = false; reportReadFailure('rechnung-versenden:linked', null); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per link

@@ -12,6 +12,7 @@
 // 23.09.2026: a flow page composes against its generated hook, whose submit
 // plan IS the Schreibliste — there is no way to spell a write outside it.
 
+import { goTo } from '@/lib/host';
 import { INTENTS } from '@/config/intents';
 import type { CreateRechnungen } from '@/types/app';
 export const SYSTEM_ASSIGNED: Record<string, string[]> = {
@@ -41,29 +42,29 @@ export const PLAN_SUMMARY = "Du bekommst eine Verwaltung für deine Honigmanufak
  *  names ONE record, so it reads the singular (J-6, 03.11.2026: „Auswertungen:
  *  Sommerfest“ for one record); the app label is the list's plural. */
 export const NOUNS: Record<string, { one: string; many: string }> = {
+  "kunden": {
+    "one": "Kunde",
+    "many": "Kunden"
+  },
   "standorte": {
     "one": "Standort",
     "many": "Standorte"
   },
-  "bienenvoelker": {
-    "one": "Bienenvolk",
-    "many": "Bienenvölker"
+  "rechnungen": {
+    "one": "Rechnung",
+    "many": "Rechnungen"
   },
   "honigernten": {
     "one": "Honigernte",
     "many": "Honigernten"
   },
-  "kunden": {
-    "one": "Kunde",
-    "many": "Kunden"
+  "bienenvoelker": {
+    "one": "Bienenvolk",
+    "many": "Bienenvölker"
   },
   "honigprodukte": {
     "one": "Honigprodukt",
     "many": "Honigprodukte"
-  },
-  "rechnungen": {
-    "one": "Rechnung",
-    "many": "Rechnungen"
   },
   "rechnungspositionen": {
     "one": "Rechnungsposition",
@@ -82,8 +83,10 @@ export function countOf(entity: string, n: number, many: string): string {
   return `${n} ${noun}`;
 }
 
-/** slug → the lists a flow writes (the plan's Schreibliste). The nav leaves a
- *  flow out for a user who may not write one of them (lib/permissions.ts). */
+/** slug → the lists a flow writes (the plan's Schreibliste), for EVERY flow of
+ *  the plan — an empty list is a flow that writes nothing. A flow that is not
+ *  in here is one the plan does not know (or there is no plan): only an
+ *  administrator runs it (lib/permissions.ts `mayRun`, the service's rule). */
 export const FLOW_ENTITIES: Record<string, string[]> = {
   "rechnung-versenden": [
     "rechnungen"
@@ -207,12 +210,12 @@ export function flowActionFor(entity: string, field: string, recordId: string, t
         .then(() => window.dispatchEvent(new CustomEvent('assistant:data-changed')))
         .catch(err => {
           console.error(`[flowActionFor] ${entity}.${field} → ${toValue}: ${String(err)}`);
-          window.location.hash = `/intents/${one.slug}?record=${encodeURIComponent(recordId)}`;
+          goTo(`#/intents/${one.slug}?record=${encodeURIComponent(recordId)}`);
         });
     };
   }
   const href = flowLinkFor(entity, field, recordId, toValue);
-  return href ? () => { window.location.hash = href.slice(1); } : null;
+  return href ? () => { goTo(href); } : null;
 }
 
 /** route → hash path of the plan's display views (dashboard.views). */

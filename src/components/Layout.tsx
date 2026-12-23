@@ -1,33 +1,43 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { IntentsNav } from '@/components/IntentsNav';
+import { INTENTS } from '@/config/intents';
 import { Button } from '@/components/ui/button';
 import { VersionCheck } from '@/components/VersionCheck';
 import { PlanNotice } from '@/components/PlanNotice';
+import { RightsGuard } from '@/components/RightsGuard';
+import { usePermissions } from '@/lib/permissions';
 // Sprachwechsel kommt aus der Plattform-Topnav: sie schreibt <html lang>,
 // src/i18n beobachtet das Attribut und LocaleGate remountet den Baum.
 import { t, appgroupLabel } from '@/i18n';
+import { EMBEDDED, shellFooter } from '@/lib/host';
 
 const APP_ID = '6b224a82a86621b67f7a589f';
 const APPGROUP_ID = '6b224aa35b14181f2cb842ea';
 
-const IS_EMBED = new URLSearchParams(window.location.search).has('embed') || window.navigator.userAgent.startsWith('LivingAppsMobile');
+// inside the platform's app shell the chrome is the shell's (lib/host.ts)
+const IS_EMBED = EMBEDDED || new URLSearchParams(window.location.search).has('embed') || window.navigator.userAgent.startsWith('LivingAppsMobile');
 
-// Workbench nav row → the route it stands for, with its subroutes (routes in App.tsx).
-const WORKBENCH_ROWS: ReadonlyArray<readonly [string, string]> = [
-  ['la-klar-files-nav', 'dateien'],
-  ['la-klar-tools-nav', 'werkzeuge'],
-  ['la-klar-public-pages-nav', 'verwaltung/oeffentliche-seiten'],
+// Workbench nav row → the routes it stands for, with their subroutes (routes in App.tsx).
+// „Öffentliche Seiten“: the workbench page (0.0.690) and the older admin page, which stays.
+const WORKBENCH_ROWS: ReadonlyArray<readonly [string, readonly string[]]> = [
+  ['la-klar-files-nav', ['dateien']],
+  ['la-klar-tools-nav', ['werkzeuge']],
+  ['la-klar-public-pages-nav', ['oeffentliche-seiten', 'verwaltung/oeffentliche-seiten']],
 ];
 
 export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
+  // the doors that change the application are an administrator's (rights stage 1)
+  const perms = usePermissions();
   const [authError, setAuthError] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
+  const [embeddedFooter] = useState(() => shellFooter());
   const dashboardLinkRef = useRef<HTMLElement>(null);
-  useEffect(() => { document.title = appgroupLabel(); }, []);
+  useEffect(() => { if (!EMBEDDED) document.title = appgroupLabel(); }, []);
   useEffect(() => {
     const handler = () => setAuthError(true);
     window.addEventListener('auth-error', handler);
@@ -93,8 +103,9 @@ export function Layout() {
   // the rows are custom elements of the embeds, not React's.
   const section = location.pathname.replace(/^\/+/, '');
   useEffect(() => {
-    for (const [tag, path] of WORKBENCH_ROWS) {
-      for (const el of document.querySelectorAll(tag)) el.toggleAttribute('active', section === path || section.startsWith(`${path}/`));
+    for (const [tag, paths] of WORKBENCH_ROWS) {
+      const here = paths.some(path => section === path || section.startsWith(`${path}/`));
+      for (const el of document.querySelectorAll(tag)) el.toggleAttribute('active', here);
     }
   }, [section]);
 
@@ -166,6 +177,9 @@ export function Layout() {
               pages) and the Workbench row „Dateien“ (actions-agent embed). The
               Klar rows decide label, link, badge and `hidden` themselves; Layout
               only sets `active` (effect above). */}
+          {/* the whole section goes with it: for that person the platform's dashboard link and the
+              files row draw nothing either, and the word „Inhalte“ stood alone (measured 22.12.2026) */}
+          {!perms.locked && (
           <la-nav-section type="secondary" label={t('content_section')}>
             <la-dashboard-link-widget ref={dashboardLinkRef} app-id={APP_ID} />
             {/* dense = kleinere Unterpunkt-Schrift (setzt --la-nav-text-size
@@ -175,6 +189,7 @@ export function Layout() {
             </la-nav-section>
             <la-klar-files-nav appgroup-id={APPGROUP_ID} />
           </la-nav-section>
+          )}
 
           {/* Produktivität: the flows, then the Workbench rows „Werkzeuge“
               (actions-agent embed) and „Öffentliche Seiten“ (claude-service
@@ -183,9 +198,13 @@ export function Layout() {
               into a primary section like the Datenverwaltung — the shell shows
               the same flows as the expandable row la-klar-flows-nav. */}
           <la-nav-section type="secondary" label={t('productivity_section')}>
+            {/* no empty group: somebody who may run no flow and is no administrator has no row in it
+                (measured 22.12.2026: a heading with an arrow and nothing behind it) */}
+            {(perms.admin || INTENTS.some(i => perms.canRun(i.path.replace(/\/+$/, '').split('/').pop() ?? ''))) && (
             <la-nav-section type="primary" label={t('intents_heading')} icon="IconRoute" dense="">
               <IntentsNav />
             </la-nav-section>
+            )}
             <la-klar-tools-nav appgroup-id={APPGROUP_ID} />
             <la-klar-public-pages-nav appgroup-id={APPGROUP_ID} />
           </la-nav-section>
@@ -208,6 +227,14 @@ export function Layout() {
         </la-drawer>
       )}
 
+      {/* Inside the app shell the sidebar is the shell's. The version row keeps its
+          place in the sidebar's foot there, for as long as the dashboard stands
+          (lib/host.ts shellFooter) — it is the dashboard's, not the application's. */}
+      {EMBEDDED && embeddedFooter && createPortal(
+        <div className="px-2 py-2"><VersionCheck /></div>, // no line of its own: the shell's foot draws one (two stood there live, 21.12.)
+        embeddedFooter,
+      )}
+
       {/* center = eigener Scroll-Container (min-h-0 + overflow-y-auto, wie
           <main> auf den Plattform-Seiten); der Drawer links bleibt stehen. */}
       <div className="[grid-area:center] min-w-0 min-h-0 overflow-y-auto">
@@ -228,8 +255,8 @@ export function Layout() {
             </div>
           ) : (
             <>
-              {location.pathname === '/' && <PlanNotice />}
-              <Outlet />
+              {location.pathname === '/' && perms.admin && <PlanNotice />}
+              <RightsGuard><Outlet /></RightsGuard>
             </>
           )}
         </main>

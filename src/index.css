@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* The toasts' own styles: sonner writes them into the document's <head> at load,
+   which does not reach a shadow root (the dashboard inside the platform's app shell). */
+@import "sonner/dist/styles.css";
 
 /* Dark mode follows ONE class: `dark` on <html>, set by the inline script in
    index.html from the platform's choice (cookie `la-color-scheme`, the header's
@@ -126,7 +129,8 @@
   .safe-area-pb {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  body {
+  /* [data-klar-root]: the dashboard's frame inside the platform's app shell (lib/host.ts) */
+  body, [data-klar-root] {
     @apply bg-background text-foreground;
     font-family: 'Figtree', ui-sans-serif, system-ui, sans-serif;
   }
@@ -159,7 +163,7 @@
   }
 }
 
-:root {
+:root, :host {
   /* Höhe der la-header-bar-widget — das Widget publiziert sie live auf <html>;
    * der Fallback deckt Embed/Loader-Ausfall. Bestand nur noch als Alias für
    * Agent-Code, das Layout selbst nutzt die Widget-Variablen direkt. */
@@ -251,7 +255,8 @@
  * The DARK halves of the same `--klar-*` pairs as above (one line per token, the same comment), so the content
  * matches the platform's header and drawer next to it. Written as a second block, never as light-dark() or
  * color-mix(): the sandbox's CSS chain is older than a local one (see CLAUDE.md "Hand-written CSS").
- * A public page (#/public) never gets the class — it stays light. */
+ * A public page (#/public) gets the class only through its own „Darstellung" (dark, or auto on a dark device),
+ * never through the owner's cookie. QR codes (fixed fills) and map tiles (images) stay light in either scheme. */
 .dark {
   --background: #1f1f1f;             /* klar: color-background-neutral-secondary */
   --foreground: #eceae7;             /* klar: color-text-default-primary */
@@ -474,6 +479,12 @@ html:not(.dark) {
 }
 html.dark {
   color-scheme: dark !important;
+}
+[data-klar-root] {
+  color-scheme: light;
+}
+[data-klar-root].dark {
+  color-scheme: dark;
 }
 
 /* The assistant keyframes (action-return, chat-blink) moved with the chat/

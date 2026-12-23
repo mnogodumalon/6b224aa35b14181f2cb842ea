@@ -1,7 +1,7 @@
 /**
  * useHonigernteErfassenFlow — the plumbing of the flow « Honigernte erfassen », generated from the plan.
  *
- * Writes `honigernten`: asks `standort`, `voelker`, `erntedatum`, `honigsorte`, `erntemenge_kg`, `wassergehalt`, `chargennummer`, `bemerkungen`.
+ * Writes `honigernten`: asks `voelker`, `standort`, `erntedatum`, `honigsorte`, `bemerkungen`, `wassergehalt`, `chargennummer`, `erntemenge_kg`.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
  * the plan), and the submit plan with its fixed and derived values. A page
@@ -16,23 +16,24 @@
  *   messages  the sentence for an empty required field, per field
  *
  *   const flow = useHonigernteErfassenFlow({
- *     steps: { standort: 1, voelker: 2, erntedatum: 3, honigsorte: 3, erntemenge_kg: 3, wassergehalt: 3, chargennummer: 3, bemerkungen: 3 },
- *     items: { standort: r => ({ id: r.id, title: fieldText(r, 'bezeichnung') }) },
+ *     steps: { voelker: 1, standort: 2, erntedatum: 3, honigsorte: 3, bemerkungen: 3, wassergehalt: 3, chargennummer: 3, erntemenge_kg: 3 },
+ *     items: { voelker: r => ({ id: r.id, title: fieldText(r, 'volksbezeichnung') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
- *     <EntitySelectStep {...flow.picks.standort.select} {...flow.pick('standort')} />
  *     <EntitySelectStep {...flow.picks.voelker.select} {...flow.pickMany('voelker')} />
+ *     <EntitySelectStep {...flow.picks.standort.select} {...flow.pick('standort')} />
  *     <Bound form={flow.forms.honigernten} name="erntedatum" />
  *     <Bound form={flow.forms.honigernten} name="honigsorte" />
- *     <Bound form={flow.forms.honigernten} name="erntemenge_kg" />
+ *     <Bound form={flow.forms.honigernten} name="bemerkungen" />
  *     <Bound form={flow.forms.honigernten} name="wassergehalt" />
  *     <Bound form={flow.forms.honigernten} name="chargennummer" />
- *     <Bound form={flow.forms.honigernten} name="bemerkungen" />
+ *     <Bound form={flow.forms.honigernten} name="erntemenge_kg" />
  *     <StepNav onNext={() => flow.validateStep(n)} />
  *     {!flow.submit.done && <SummaryStep forms={flow.formList} submit={flow.submit} />}
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} />}
  *   </IntentWizardShell>
  */
+import { replaceRoute, routeHash } from '@/lib/host';
 import { useEffect, useRef, useState } from 'react';
 import { readJourneyExtra, writeJourneyExtra } from '@/lib/journey/draft';
 import { DOOR_PARENTS, nounOne } from '@/config/plan';
@@ -63,21 +64,21 @@ export interface HonigernteErfassenFlowOptions {
   messages?: Partial<Record<Key, string>>;
   /** How a search hit reads — the card's title/subtitle/status per pick. */
   items?: {
-    standort?: (record: JourneyRecord, ctx: RefContext) => SelectItemLike;
     voelker?: (record: JourneyRecord, ctx: RefContext) => SelectItemLike;
+    standort?: (record: JourneyRecord, ctx: RefContext) => SelectItemLike;
   };
   /** A page-side narrowing per pick, on top of the plan's filter (J-3): the
    *  questions of the picked event, the open ones — `r => fieldRef(r, 'veranstaltung') === eventId`. */
   where?: {
-    standort?: (record: JourneyRecord) => boolean;
     voelker?: (record: JourneyRecord) => boolean;
+    standort?: (record: JourneyRecord) => boolean;
   };
   /** The plan's checks BEFORE the write (custom-block spec, step 2: they had no way into the send — the page may
    *  not call useJourneySubmit next to its hook): fresh reads, the sentence that refuses, or null. */
   check?: (ctx: PlanContext) => Promise<string | null | undefined> | string | null | undefined;
 }
 
-const DEFAULT_STEPS: Record<string, number> = {"bemerkungen": 3, "chargennummer": 3, "erntedatum": 3, "erntemenge_kg": 3, "honigsorte": 3, "standort": 1, "voelker": 2, "wassergehalt": 3};
+const DEFAULT_STEPS: Record<string, number> = {"bemerkungen": 3, "chargennummer": 3, "erntedatum": 3, "erntemenge_kg": 3, "honigsorte": 3, "standort": 2, "voelker": 1, "wassergehalt": 3};
 /** The door a page of this flow reads through — one stable object, no write on it. */
 const flowReadPort = readOnly(servicePort);
 
@@ -113,10 +114,10 @@ function hasValues(form: StepForm): boolean {
 export function useHonigernteErfassenFlow(options: HonigernteErfassenFlowOptions = {}) {
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const honigernten = useStepForm('honigernten', {
-    fields: ["standort", "voelker", "erntedatum", "honigsorte", "erntemenge_kg", "wassergehalt", "chargennummer", "bemerkungen"],
-    steps: only(steps, ["standort", "voelker", "erntedatum", "honigsorte", "erntemenge_kg", "wassergehalt", "chargennummer", "bemerkungen"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["standort", "voelker", "erntedatum", "honigsorte", "erntemenge_kg", "wassergehalt", "chargennummer", "bemerkungen"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["standort", "voelker", "erntedatum", "honigsorte", "erntemenge_kg", "wassergehalt", "chargennummer", "bemerkungen"]),
+    fields: ["voelker", "standort", "erntedatum", "honigsorte", "bemerkungen", "wassergehalt", "chargennummer", "erntemenge_kg"],
+    steps: only(steps, ["voelker", "standort", "erntedatum", "honigsorte", "bemerkungen", "wassergehalt", "chargennummer", "erntemenge_kg"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["voelker", "standort", "erntedatum", "honigsorte", "bemerkungen", "wassergehalt", "chargennummer", "erntemenge_kg"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["voelker", "standort", "erntedatum", "honigsorte", "bemerkungen", "wassergehalt", "chargennummer", "erntemenge_kg"]),
   });
   const forms: HonigernteErfassenForms = { honigernten };
   // the editor of a list is not a record of its own: the review and the success
@@ -127,18 +128,18 @@ export function useHonigernteErfassenFlow(options: HonigernteErfassenFlowOptions
   // render time, so a change works on the running application.
   usePolicyVersion();
   const searches = {
-    standort: useRecordSearch(servicePort, 'standorte', withPickPolicy('standort', {
-      searchFields: ["bezeichnung", "ort"] as never,
-      where: options.where?.standort,
-      toItem: options.items?.standort as never,
-      claim: 'honigernten.standort',
-    })),
     voelker: useRecordSearch(servicePort, 'bienenvoelker', withPickPolicy('voelker', {
       searchFields: ["volksbezeichnung", "stocknummer"] as never,
       filter: "r.v_status != 'aufgeloest'",
       where: (r: JourneyRecord) => ((fieldLookup(r, "status")?.key ?? null) !== "aufgeloest") && (options.where?.voelker?.(r) ?? true),
       toItem: options.items?.voelker as never,
       claim: 'honigernten.voelker',
+    })),
+    standort: useRecordSearch(servicePort, 'standorte', withPickPolicy('standort', {
+      searchFields: ["bezeichnung", "ort"] as never,
+      where: options.where?.standort,
+      toItem: options.items?.standort as never,
+      claim: 'honigernten.standort',
     })),
   };
   // Whether a pick offers „Neu anlegen“ is the plan's call: off for the record
@@ -150,8 +151,8 @@ export function useHonigernteErfassenFlow(options: HonigernteErfassenFlowOptions
     w => whereSentence(w, f => labelOf(entity, f), (f, v) => optionsOf(entity, f).find(o => o.key === String(v))?.label ?? String(v)),
     `#/verwaltung/anwendung?line=intent:honigernte-erfassen:read:${entity}`);
   const picks = {
-    standort: { ...searches.standort, select: { ...searches.standort.select, create: false as boolean, hint: hintFor('standort', 'standorte', null as PickWhere | null) } },
     voelker: { ...searches.voelker, select: { ...searches.voelker.select, create: false as boolean, hint: hintFor('voelker', 'bienenvoelker', {"conditions": [{"field": "status", "op": "ne", "value": "aufgeloest"}], "mode": "all"} as PickWhere | null) } },
+    standort: { ...searches.standort, select: { ...searches.standort.select, create: false as boolean, hint: hintFor('standort', 'standorte', null as PickWhere | null) } },
   };
 
   const plan: PlanStep[] = [
@@ -178,7 +179,7 @@ export function useHonigernteErfassenFlow(options: HonigernteErfassenFlowOptions
   // a typed field takes the value while it is empty (a draft wins), a pick
   // loads the record, takes it into the pick and selects it WITH its name.
   // `initial` with a bare record id gets its name the same way.
-  const [linkedParams] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? ''));
+  const [linkedParams] = useState(() => new URLSearchParams(routeHash().split('?')[1] ?? ''));
   useEffect(() => {
     let on = true;
     const coerce = (form: StepForm, key: string, raw: string): unknown => {
@@ -189,23 +190,10 @@ export function useHonigernteErfassenFlow(options: HonigernteErfassenFlowOptions
     };
     { const v = linkedParams.get('erntedatum'); if (v !== null && isEmptyValue(honigernten.get('erntedatum'))) (honigernten.set as (k: string, v: unknown) => void)('erntedatum', coerce(honigernten, 'erntedatum', v)); }
     { const v = linkedParams.get('honigsorte'); if (v !== null && isEmptyValue(honigernten.get('honigsorte'))) (honigernten.set as (k: string, v: unknown) => void)('honigsorte', coerce(honigernten, 'honigsorte', v)); }
-    { const v = linkedParams.get('erntemenge_kg'); if (v !== null && isEmptyValue(honigernten.get('erntemenge_kg'))) (honigernten.set as (k: string, v: unknown) => void)('erntemenge_kg', coerce(honigernten, 'erntemenge_kg', v)); }
+    { const v = linkedParams.get('bemerkungen'); if (v !== null && isEmptyValue(honigernten.get('bemerkungen'))) (honigernten.set as (k: string, v: unknown) => void)('bemerkungen', coerce(honigernten, 'bemerkungen', v)); }
     { const v = linkedParams.get('wassergehalt'); if (v !== null && isEmptyValue(honigernten.get('wassergehalt'))) (honigernten.set as (k: string, v: unknown) => void)('wassergehalt', coerce(honigernten, 'wassergehalt', v)); }
     { const v = linkedParams.get('chargennummer'); if (v !== null && isEmptyValue(honigernten.get('chargennummer'))) (honigernten.set as (k: string, v: unknown) => void)('chargennummer', coerce(honigernten, 'chargennummer', v)); }
-    { const v = linkedParams.get('bemerkungen'); if (v !== null && isEmptyValue(honigernten.get('bemerkungen'))) (honigernten.set as (k: string, v: unknown) => void)('bemerkungen', coerce(honigernten, 'bemerkungen', v)); }
-    {
-      const cur = forms.honigernten.get('standort');
-      const fromLink = linkedParams.get('standort');
-      const unnamed = typeof cur === 'string' && cur !== '' && !forms.honigernten.labels[cur] ? cur : null;
-      const id = fromLink && isEmptyValue(cur) ? fromLink : unnamed;
-      if (id) void servicePort.get('standorte', id).then(rec => {
-        if (!on || !rec) return;
-        picks.standort.adopt(rec);
-        const name = picks.standort.labelOf(rec.id) ?? rec.id;
-        (forms.honigernten.set as (k: string, v: unknown, l?: string) => void)('standort', rec.id, name);
-        prefillFrom('standort', rec);
-      }).catch(() => undefined);
-    }
+    { const v = linkedParams.get('erntemenge_kg'); if (v !== null && isEmptyValue(honigernten.get('erntemenge_kg'))) (honigernten.set as (k: string, v: unknown) => void)('erntemenge_kg', coerce(honigernten, 'erntemenge_kg', v)); }
     {
       const cur = forms.honigernten.get('voelker');
       const fromLink = linkedParams.get('voelker');
@@ -217,6 +205,19 @@ export function useHonigernteErfassenFlow(options: HonigernteErfassenFlowOptions
         const name = picks.voelker.labelOf(rec.id) ?? rec.id;
         forms.honigernten.remember(rec.id, name);
         (forms.honigernten.set as (k: string, v: unknown, l?: string) => void)('voelker', [rec.id], name);
+      }).catch(() => undefined);
+    }
+    {
+      const cur = forms.honigernten.get('standort');
+      const fromLink = linkedParams.get('standort');
+      const unnamed = typeof cur === 'string' && cur !== '' && !forms.honigernten.labels[cur] ? cur : null;
+      const id = fromLink && isEmptyValue(cur) ? fromLink : unnamed;
+      if (id) void servicePort.get('standorte', id).then(rec => {
+        if (!on || !rec) return;
+        picks.standort.adopt(rec);
+        const name = picks.standort.labelOf(rec.id) ?? rec.id;
+        (forms.honigernten.set as (k: string, v: unknown, l?: string) => void)('standort', rec.id, name);
+        prefillFrom('standort', rec);
       }).catch(() => undefined);
     }
     return () => { on = false; };

@@ -21,6 +21,7 @@
  * („„Anreisedatum" ist ein Pflichtfeld"); `messages` overrides per flow.
  */
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { byId } from '@/lib/host';
 import { t, tp } from '@/i18n';
 import { rangeIsFree } from '@/components/blocks/AvailabilityRangePicker';
 import { formatFieldValue, formatRange, type RangeUnit } from './format';
@@ -384,7 +385,7 @@ function inputModeFor(rule: FieldRule | undefined): FieldProps['inputMode'] {
 
 function focusById(id: string): void {
   if (typeof document === 'undefined') return;
-  const el = document.getElementById(id);
+  const el = byId(id);
   if (!el) return;
   try {
     (el as HTMLElement).focus({ preventScroll: false });

@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react';
+import { EMBEDDED, appUrl, routeHash } from '@/lib/host';
 
 const DSN = "https://a0a6a937e751b39ecf7303042f45cd6e@sentry.livinglogic.de/42";
 /** Set per deployment (FRONTEND_SENTRY_ENVIRONMENT) or empty — then the
@@ -8,7 +9,7 @@ const CONFIGURED_ENVIRONMENT = "";
  *  the deployment's `version.json`. Exported so `lib/stale-bundle.ts` can tell a
  *  tab that is merely older than the live deployment apart from one whose asset
  *  is genuinely gone. One source for the fact; do not inject it a second time. */
-export const BUNDLE_VERSION = "0.0.686";
+export const BUNDLE_VERSION = "0.0.710";
 const APPGROUP_ID = "6b224aa35b14181f2cb842ea";
 
 /** Where this bundle runs decides the environment, not the build: the same
@@ -29,7 +30,7 @@ function resolveEnvironment(): string {
  *  `verwaltung`, or the first path segment. Live (02.11.2026) an issue could
  *  not be placed: 184 dashboards, one route tag `#/intents/x?record=…`, no
  *  plan item, no step. */
-export function routeLabel(hash: string = typeof window !== 'undefined' ? window.location.hash : ''): string {
+export function routeLabel(hash: string = typeof window !== 'undefined' ? routeHash() : ''): string {
   const path = hash.replace(/^#/, '').split('?')[0].replace(/^\/+|\/+$/g, '');
   if (!path) return 'overview';
   const [head, slug] = path.split('/');
@@ -58,7 +59,7 @@ function journeyStep(): string {
 let deploySha = '';
 function loadDeploySha(): void {
   if (typeof window === 'undefined' || typeof fetch !== 'function') return;
-  fetch('./version.json', { cache: 'no-store' })
+  fetch(appUrl('version.json'), { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
     .then(d => { if (d && typeof d.sha === 'string') deploySha = d.sha.slice(0, 12); })
     .catch(() => { /* no version.json (preview) — the tag stays empty */ });
@@ -77,7 +78,8 @@ export function errorTags(): Record<string, string> {
   return tags;
 }
 
-if (DSN) {
+// Embedded, the document and its errors belong to the platform's shell: no second global client there.
+if (DSN && !EMBEDDED) {
   Sentry.init({
     dsn: DSN,
     environment: resolveEnvironment(),

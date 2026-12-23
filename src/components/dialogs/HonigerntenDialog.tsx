@@ -391,7 +391,7 @@ export function HonigerntenDialog({ open, onClose, onSubmit, defaultValues, reco
         <Label htmlFor="erntedatum">{labelFor('erntedatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="erntedatum"
-          placeholder="Wann wurde geerntet?"
+          placeholder=""
           mode="date"
           value={fields.erntedatum ?? null}
           onChange={v => setFields(f => ({ ...f, erntedatum: v ?? undefined }))}
@@ -407,7 +407,7 @@ export function HonigerntenDialog({ open, onClose, onSubmit, defaultValues, reco
         <Label htmlFor="standort">{labelFor('standort')}</Label>
         <Combobox
           id="standort"
-          placeholder="Welcher Standort?"
+          placeholder=""
           items={standorteListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('standorte', r.fields as Record<string, unknown>) || r.record_id,
@@ -424,7 +424,7 @@ export function HonigerntenDialog({ open, onClose, onSubmit, defaultValues, reco
         <Label htmlFor="voelker">{labelFor('voelker')}</Label>
         <MultiCombobox
           id="voelker"
-          placeholder="Welche Völker waren beteiligt?"
+          placeholder=""
           items={bienenvoelkerListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('bienenvoelker', r.fields as Record<string, unknown>) || r.record_id,
@@ -443,7 +443,7 @@ export function HonigerntenDialog({ open, onClose, onSubmit, defaultValues, reco
           value={lookupKey(fields.honigsorte) ?? ''}
           onValueChange={v => setFields(f => ({ ...f, honigsorte: v === 'none' ? undefined : v as any }))}
         >
-          <SelectTrigger id="honigsorte" className="max-sm:h-11"><SelectValue placeholder="z. B. Blütenhonig, Waldhonig" /></SelectTrigger>
+          <SelectTrigger id="honigsorte" className="max-sm:h-11"><SelectValue placeholder="" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="none">—</SelectItem>
             <SelectItem value="bluetenhonig">{lookupLabel('honigernten', 'honigsorte', 'bluetenhonig') ?? 'Blütenhonig'}</SelectItem>
@@ -468,7 +468,7 @@ export function HonigerntenDialog({ open, onClose, onSubmit, defaultValues, reco
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'erntemenge_kg')}
-          placeholder="z. B. 25"
+          placeholder=""
           value={fields.erntemenge_kg !== undefined ? fields.erntemenge_kg : (computedValues['erntemenge_kg'] ?? '')}
           onChange={e => setFields(f => ({ ...f, erntemenge_kg: clampNumberValue(formEnhancements, 'erntemenge_kg', e.target.value) }))}
         />
@@ -486,7 +486,7 @@ export function HonigerntenDialog({ open, onClose, onSubmit, defaultValues, reco
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'wassergehalt')}
-          placeholder="z. B. 17"
+          placeholder=""
           value={fields.wassergehalt !== undefined ? fields.wassergehalt : (computedValues['wassergehalt'] ?? '')}
           onChange={e => setFields(f => ({ ...f, wassergehalt: clampNumberValue(formEnhancements, 'wassergehalt', e.target.value) }))}
         />
@@ -497,7 +497,7 @@ export function HonigerntenDialog({ open, onClose, onSubmit, defaultValues, reco
         <Label htmlFor="chargennummer">{labelFor('chargennummer')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="chargennummer"
-          placeholder="z. B. CH-2026-001"
+          placeholder=""
           value={fields.chargennummer ?? ''}
           onChange={e => setFields(f => ({ ...f, chargennummer: e.target.value }))}
           required
@@ -512,7 +512,7 @@ export function HonigerntenDialog({ open, onClose, onSubmit, defaultValues, reco
         <Label htmlFor="bemerkungen">{labelFor('bemerkungen')}</Label>
         <Textarea
           id="bemerkungen"
-          placeholder="Besonderheiten zur Ernte"
+          placeholder=""
           value={fields.bemerkungen ?? ''}
           onChange={e => setFields(f => ({ ...f, bemerkungen: e.target.value }))}
           rows={3}

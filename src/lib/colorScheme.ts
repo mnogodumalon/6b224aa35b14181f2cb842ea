@@ -11,15 +11,16 @@
  * a third-party `theme` prop, a canvas, a chart library that wants a literal.
  */
 import { useSyncExternalStore } from 'react';
+import { schemeRoot } from '@/lib/host';
 
 export function isDark(): boolean {
-  return typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+  return typeof document !== 'undefined' && schemeRoot().classList.contains('dark');
 }
 
 function subscribe(onChange: () => void): () => void {
   if (typeof MutationObserver === 'undefined') return () => {};
   const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  observer.observe(schemeRoot(), { attributes: true, attributeFilter: ['class'] });
   return () => observer.disconnect();
 }
 
@@ -31,5 +32,5 @@ export function useIsDark(): boolean {
 /** The computed value of a CSS token (`cssColor('--chart-1')`) — for a canvas or a library that takes no `var()`. */
 export function cssColor(token: string): string {
   if (typeof document === 'undefined') return '';
-  return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return getComputedStyle(schemeRoot()).getPropertyValue(token).trim();
 }

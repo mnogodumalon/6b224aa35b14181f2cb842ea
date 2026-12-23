@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef, useId, type ReactNode } from 'react';
+import { AdminOnly } from '@/lib/permissions';
 import { IconSearch, IconChevronRight, IconCheck, IconPlus, IconLoader2 } from '@tabler/icons-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -135,6 +136,8 @@ export interface EntitySelectStepBaseProps {
   loading?: boolean;
   /** Load/search error to show (from useRecordSearch). */
   error?: string | null;
+  /** The platform refused the read (from useRecordSearch): the list says so and offers nothing. */
+  denied?: boolean;
   /** The rule that narrows this pick, as a sentence ("Nur wo Status ist Aktiv"),
    *  with the link to the page that changes it — from the flow hook's `.select`. */
   hint?: { text: string; href?: string } | null;
@@ -256,6 +259,7 @@ export function EntitySelectStep({
   onSearch,
   loading = false,
   error = null,
+  denied = false,
   hint = null,
   avatar = 'initials',
 }: EntitySelectStepProps) {
@@ -377,7 +381,11 @@ export function EntitySelectStep({
       : entity
         ? t('sel_empty_entity', { entity: entityLabel(entity) })
         : t('no_results'));
-  const emptyBlock = (
+  const emptyBlock = denied ? (
+    <div className="text-center py-12 text-muted-foreground" role="status" data-journey-denied="" data-journey-entity={entity ?? ''}>
+      <p className="text-sm">{t('rights_list_denied')}</p>
+    </div>
+  ) : (
     <div className="text-center py-12 text-muted-foreground" role="status" data-journey-empty="" data-journey-entity={entity ?? ''}>
       {emptyIcon && <div className="mb-3 flex justify-center opacity-40">{emptyIcon}</div>}
       <p className="text-sm">{emptyReason}</p>
@@ -411,7 +419,7 @@ export function EntitySelectStep({
   const hintLine = hint?.text ? (
     <p className="text-xs text-muted-foreground" data-journey-hint="">
       {hint.text}
-      {hint.href && <> · <a href={hint.href} className="text-primary hover:underline">{t('am_change')}</a></>}
+      {hint.href && <AdminOnly> · <a href={hint.href} className="text-primary hover:underline">{t('am_change')}</a></AdminOnly>}
     </p>
   ) : null;
 
@@ -646,7 +654,9 @@ export function EntitySelectStep({
                     className={`w-full h-full text-left flex items-start gap-3 ${compact ? 'p-5' : 'p-3.5'} rounded-2xl border transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                       selected
                         ? 'border-primary bg-primary/5'
-                        : 'border-border bg-card hover:bg-accent hover:border-primary/40'
+                        // neutral like the list rows: `bg-accent` is a deep orange in dark mode, and the
+                        // orange title (group-hover:text-primary) and grey subtitle on it were unreadable (live 18.12.2026)
+                        : 'border-border bg-card hover:bg-muted/60 hover:border-primary/40'
                     }`}
                   >
                     {item.icon ? (

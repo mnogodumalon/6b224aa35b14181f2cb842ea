@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { AdminOnly } from '@/lib/permissions';
 import { usePublicWizardColumn } from '@/lib/journey/publicColumn';
 import { usePolicyVersion } from '@/lib/journey/usePolicy';
 import { withRecordNames } from '@/lib/journey/recordLabels';
@@ -29,6 +30,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { t, tp } from '@/i18n';
+import { byId, routeHash } from '@/lib/host';
 import {
   DRAFT_CLEARED_EVENT,
   clearJourneyDraft,
@@ -223,7 +225,7 @@ function bumpIntroSeen(key: string): void {
 function focusWhenMounted(id: string, fallback: () => void) {
   let tries = 0;
   const attempt = () => {
-    const el = document.getElementById(id);
+    const el = byId(id);
     if (el) {
       (el as HTMLElement).focus();
       el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
@@ -316,7 +318,7 @@ export function IntentWizardShell({
   const [draftInfo, setDraftInfo] = useState<{ savedAt: number } | null>(null);
   // Public pages sit inside PublicShell's card already; pages without forms
   // predate the `surface` prop and draw their own surfaces.
-  const onPublicRoute = window.location.hash.startsWith('#/public');
+  const onPublicRoute = routeHash().startsWith('#/public');
   // No start screen on a public page: the PublicShell's title and subtitle
   // already say what the page does, and a visitor came to fill it in, not to
   // read a card and click "Los geht's" first (live: the intro repeated the
@@ -668,7 +670,7 @@ export function IntentWizardShell({
               anonymous visitor has no session there, so the shell suppresses
               its default itself instead of relying on every public page to
               remember `back={false}`. An explicit `back` object still wins. */}
-          {back !== false && (back || !window.location.hash.startsWith('#/public')) && (
+          {back !== false && (back || !routeHash().startsWith('#/public')) && (
             <a href={back?.href ?? '#/'} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-2">
               <IconArrowLeft size={14} className="shrink-0" />
               {back?.label ?? t('wizard_back_to_dashboard')}
@@ -684,13 +686,13 @@ export function IntentWizardShell({
                 described and changed („Deine Anwendung“, deep-linked to this
                 flow's group). Never on a public route: a visitor owns nothing. */}
             {draftKey && !onPublicRoute && (
-              <a
+              <AdminOnly><a
                 href={`#/verwaltung/anwendung?line=${encodeURIComponent(`intent:${draftKey}`)}`}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <IconAdjustmentsHorizontal size={16} aria-hidden="true" />
                 {t('wz_adjust')}
-              </a>
+              </a></AdminOnly>
             )}
             {intro && !showIntro && (
               <Button

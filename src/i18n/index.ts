@@ -45,6 +45,7 @@
 import { de as dfDe } from 'date-fns/locale';
 import type { Locale as DateFnsLocale } from 'date-fns';
 import { REST_URL, restFetch } from '@/lib/origin';
+import { EMBEDDED, appUrl, whileMounted } from '@/lib/host';
 
 // Core = baked into the bundle. Locale stays an OPEN string type so overlay
 // languages added later never invalidate today's code (`string & {}` keeps
@@ -161,6 +162,27 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "download": "Herunterladen",
     "auth_error_title": "Du bist nicht angemeldet.",
     "auth_login_button": "Anmelden",
+    "rights_home": "Zur Startseite",
+    "rights_unknown_title": "Die Plattform antwortet nicht",
+    "rights_unknown_text": "Deine Rechte konnten gerade nicht geprüft werden. Solange zeigen wir hier nichts an.",
+    "rights_admin_title": "Nur für Administratoren",
+    "rights_admin_text": "Ändern können nur Administratoren dieser Anwendung.",
+    "rights_flow_title": "Dieser Ablauf ist für dich nicht freigegeben",
+    "rights_flow_text": "Dafür musst du in den Listen, in die der Ablauf schreibt, alle Einträge ändern dürfen. Ein Administrator dieser Anwendung kann dir das Recht geben.",
+    "rights_list_denied": "Diese Liste darfst du nicht lesen. Ein Administrator dieser Anwendung kann dir das Recht geben.",
+    "rights_none_title": "Diese Anwendung ist für dich nicht freigegeben",
+    "rights_none_text": "Du hast in keiner Liste dieser Anwendung ein Recht. Ein Administrator dieser Anwendung kann dir eines geben.",
+    "own_title": "Dein Bereich",
+    "own_intro": "Du siehst hier, was du selbst angelegt hast, und die Listen, die für dich freigegeben sind. Die Übersicht der Anwendung und die Einträge anderer siehst du nicht.",
+    "own_new": "Neu",
+    "own_empty": "Du hast hier noch nichts angelegt.",
+    "own_failed": "Deine Einträge konnten nicht geladen werden.",
+    "own_lists_title": "Listen auf der Plattform",
+    "own_flows_title": "Abläufe",
+    "report_error": "Fehler melden",
+    "report_error_sending": "Wird gemeldet …",
+    "report_error_sent": "Gemeldet. Ein Administrator kann den Fehler jetzt sehen.",
+    "report_error_failed": "Die Meldung kam nicht an. Bitte versuch es später noch einmal.",
     "perm_denied_title": "Dafür fehlt dir die Berechtigung.",
     "perm_denied_desc": "Eine Administratorin oder ein Administrator der Anwendung kann sie dir geben.",
     "repair_text": "Dashboard reparieren",
@@ -337,7 +359,7 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "ppa_republish": "war veröffentlicht — Rechte geändert, bitte erneut freigeben",
     "ppa_publish": "Veröffentlichen",
     "ppa_pause": "Pausieren",
-    "ppa_open": "Felder zeigen",
+    "ppa_open": "Öffnen",
     "ppa_copy": "Link kopieren",
     "ppa_copied": "Kopiert!",
     "ppa_confirm_title": "Wirklich veröffentlichen?",
@@ -469,6 +491,27 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "ppa_more_fields_hint": "Diese Felder fragt die Seite nicht ab. Du kannst ihnen einen festen Wert geben.",
     "ppa_pick_locked": "Auswahlschritt, bleibt sichtbar",
     "ppa_policy_texts": "Texte der Seite",
+    "ppa_scheme": "Darstellung",
+    "ppa_scheme_intro": "Wie die Seite für Besucher aussieht. Gilt nur für diese Seite.",
+    "ppa_scheme_light": "Hell",
+    "ppa_scheme_light_hint": "Immer hell. Vorgabe.",
+    "ppa_scheme_dark": "Dunkel",
+    "ppa_scheme_dark_hint": "Immer dunkel, für jeden Besucher.",
+    "ppa_scheme_auto": "Wie das Gerät",
+    "ppa_scheme_auto_hint": "Folgt der Einstellung des Besuchers.",
+    "ppa_scheme_note_light": "Die Seite sieht für alle gleich aus, unabhängig vom Gerät.",
+    "ppa_scheme_note_dark": "Jeder Besucher sieht die Seite dunkel.",
+    "ppa_scheme_note_auto": "Der Besucher sieht die Seite so, wie sein Handy oder Rechner eingestellt ist. Deine eigene Einstellung im Profilmenü spielt keine Rolle.",
+    "ppa_scheme_checked": "Klar hat die Ansicht beim letzten Bau geprüft: Jede Farbe der Seite hat einen dunklen Wert.",
+    "ppa_scheme_blocked_colours": "Die Seite bleibt hell: {n} Farbe(n) ihrer Ansicht haben keinen dunklen Wert. Lass die Seite anpassen, danach prüft Klar sie erneut.",
+    "ppa_scheme_blocked_unchecked": "Die Seite bleibt hell: Ihre Ansicht wurde gebaut, bevor Klar dunkle Farben geprüft hat. Nach dem nächsten Update der Anwendung gilt deine Wahl.",
+    "ppa_scheme_qr": "QR-Code und Karte bleiben in jeder Darstellung hell.",
+    "ppa_scheme_preview": "Vorschau",
+    "ppa_scheme_for_all": "Für alle Besucher",
+    "ppa_scheme_device_light": "Gerät hell",
+    "ppa_scheme_device_dark": "Gerät dunkel",
+    "ppa_scheme_sample_title": "Anmeldung",
+    "ppa_scheme_sample_button": "Absenden",
     "ppa_text_title": "Titel",
     "ppa_text_description": "Beschreibung",
     "ppa_text_thanks_title": "Überschrift nach dem Absenden",
@@ -480,6 +523,7 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "ppa_back_to_pages": "Zurück zu den öffentlichen Seiten",
     "ppa_more": "Mehr",
     "ppa_less": "Weniger",
+    "ppa_show_fields": "Felder zeigen",
     "ppa_s_pick": "{who} wählen hier einen bestehenden Eintrag aus",
     "ppa_s_fixed": "Wird automatisch auf „{value}“ gesetzt, {who} sehen das Feld nicht",
     "ppa_s_never": "Die Seite fragt dieses Feld nicht ab",
@@ -828,6 +872,7 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "arp_legend_selected": "Ausgewählt",
     "arp_prev_month": "Voriger Monat",
     "arp_next_month": "Nächster Monat",
+    "arp_show_month": "Weiter zum {month}",
     "arp_clear": "Auswahl löschen",
     "combo_search": "Suchen…",
     "combo_no_match": "Kein Treffer",
@@ -885,6 +930,7 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "vc_loading_versions": "Lade Versionen...",
     "vc_no_previous_versions": "Keine früheren Versionen",
     "vc_error_text": "Fehler aufgetreten",
+    "vc_admin_only": "Das können nur Administratoren dieser Anwendung.",
     "vc_label_initial": "Erstversion",
     "vc_label_update": "Scaffold-Update",
     "vc_label_agent": "KI-Änderung",
@@ -1021,6 +1067,27 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "download": "Download",
     "auth_error_title": "You are not logged in.",
     "auth_login_button": "Log in",
+    "rights_home": "To the start page",
+    "rights_unknown_title": "The platform is not answering",
+    "rights_unknown_text": "Your rights could not be checked just now. Until then nothing is shown here.",
+    "rights_admin_title": "Administrators only",
+    "rights_admin_text": "Only administrators of this application can make changes.",
+    "rights_flow_title": "This flow is not available to you",
+    "rights_flow_text": "It needs the right to change all entries in the lists the flow writes to. An administrator of this application can give it to you.",
+    "rights_list_denied": "You may not read this list. An administrator of this application can give you the right.",
+    "rights_none_title": "This application is not available to you",
+    "rights_none_text": "You have no right in any list of this application. An administrator of this application can give you one.",
+    "own_title": "Your area",
+    "own_intro": "Here you see what you created yourself and the lists that are available to you. You do not see the overview of the application or the entries of others.",
+    "own_new": "New",
+    "own_empty": "You have not created anything here yet.",
+    "own_failed": "Your entries could not be loaded.",
+    "own_lists_title": "Lists on the platform",
+    "own_flows_title": "Flows",
+    "report_error": "Report error",
+    "report_error_sending": "Reporting …",
+    "report_error_sent": "Reported. An administrator can see the error now.",
+    "report_error_failed": "The report did not arrive. Please try again later.",
     "perm_denied_title": "You do not have permission for this.",
     "perm_denied_desc": "An administrator of the application can grant it.",
     "repair_text": "Repair Dashboard",
@@ -1197,7 +1264,7 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "ppa_republish": "was published — rights changed, please approve again",
     "ppa_publish": "Publish",
     "ppa_pause": "Pause",
-    "ppa_open": "Show fields",
+    "ppa_open": "Open",
     "ppa_copy": "Copy link",
     "ppa_copied": "Copied!",
     "ppa_confirm_title": "Publish this page?",
@@ -1329,6 +1396,27 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "ppa_more_fields_hint": "The page does not ask for these fields. You can give them a fixed value.",
     "ppa_pick_locked": "Selection step, stays visible",
     "ppa_policy_texts": "Page texts",
+    "ppa_scheme": "Appearance",
+    "ppa_scheme_intro": "How the page looks to visitors. Applies to this page only.",
+    "ppa_scheme_light": "Light",
+    "ppa_scheme_light_hint": "Always light. Default.",
+    "ppa_scheme_dark": "Dark",
+    "ppa_scheme_dark_hint": "Always dark, for every visitor.",
+    "ppa_scheme_auto": "Like the device",
+    "ppa_scheme_auto_hint": "Follows the visitor's setting.",
+    "ppa_scheme_note_light": "The page looks the same for everyone, whatever the device.",
+    "ppa_scheme_note_dark": "Every visitor sees the page dark.",
+    "ppa_scheme_note_auto": "Visitors see the page the way their phone or computer is set. Your own setting in the profile menu plays no part.",
+    "ppa_scheme_checked": "Klar checked the view at the last build: every colour of the page has a dark value.",
+    "ppa_scheme_blocked_colours": "The page stays light: {n} colour(s) of its view have no dark value. Have the page changed, then Klar checks it again.",
+    "ppa_scheme_blocked_unchecked": "The page stays light: its view was built before Klar checked dark colours. After the next update of the application your choice applies.",
+    "ppa_scheme_qr": "QR code and map stay light in every appearance.",
+    "ppa_scheme_preview": "Preview",
+    "ppa_scheme_for_all": "For every visitor",
+    "ppa_scheme_device_light": "Device light",
+    "ppa_scheme_device_dark": "Device dark",
+    "ppa_scheme_sample_title": "Sign-up",
+    "ppa_scheme_sample_button": "Send",
     "ppa_text_title": "Title",
     "ppa_text_description": "Description",
     "ppa_text_thanks_title": "Heading after submitting",
@@ -1340,6 +1428,7 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "ppa_back_to_pages": "Back to public pages",
     "ppa_more": "More",
     "ppa_less": "Less",
+    "ppa_show_fields": "Show fields",
     "ppa_s_pick": "{who} pick an existing entry here",
     "ppa_s_fixed": "Set automatically to \"{value}\", {who} do not see the field",
     "ppa_s_never": "The page does not ask for this field",
@@ -1688,6 +1777,7 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "arp_legend_selected": "Selected",
     "arp_prev_month": "Previous month",
     "arp_next_month": "Next month",
+    "arp_show_month": "On to {month}",
     "arp_clear": "Clear selection",
     "combo_search": "Search…",
     "combo_no_match": "No match",
@@ -1745,6 +1835,7 @@ export const UI_CATALOG: Record<CoreLocale, Record<string, string>> = {
     "vc_loading_versions": "Loading versions...",
     "vc_no_previous_versions": "No previous versions",
     "vc_error_text": "An error occurred",
+    "vc_admin_only": "Only administrators of this application can do that.",
     "vc_label_initial": "Initial build",
     "vc_label_update": "Scaffold update",
     "vc_label_agent": "AI edit",
@@ -2018,7 +2109,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
           "erntedatum": "Harvest Date",
           "standort": "Location",
           "voelker": "Colonies Involved",
-          "honigsorte": "Honey Variety",
+          "honigsorte": "Honey Type",
           "erntemenge_kg": "Harvest Quantity (kg)",
           "wassergehalt": "Water Content (%)",
           "chargennummer": "Batch Number",
@@ -2059,7 +2150,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "app_id": "6b224a87e25e1d15ae76c7a7",
         "fields": {
           "artikelnummer": "Article Number",
-          "honigsorte": "Honey Variety",
+          "honigsorte": "Honey Type",
           "gebinde": "Container",
           "preis_netto": "Net Price per Unit (€)",
           "umsatzsteuersatz": "VAT Rate",
@@ -2084,9 +2175,9 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
             "fass_300kg": "Barrel 300 kg"
           },
           "umsatzsteuersatz": {
-            "ust_7": "7 %",
-            "ust_19": "19 %",
-            "ust_0": "0 %"
+            "ust_7": "7%",
+            "ust_19": "19%",
+            "ust_0": "0%"
           }
         }
       },
@@ -2109,7 +2200,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
             "versendet": "Sent",
             "bezahlt": "Paid",
             "ueberfaellig": "Overdue",
-            "storniert": "Cancelled"
+            "storniert": "Canceled"
           }
         }
       },
@@ -2127,9 +2218,9 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         },
         "lookups": {
           "umsatzsteuersatz": {
-            "ust_7": "7 %",
-            "ust_19": "19 %",
-            "ust_0": "0 %"
+            "ust_7": "7%",
+            "ust_19": "19%",
+            "ust_0": "0%"
           }
         }
       }
@@ -2158,7 +2249,7 @@ function isCore(l: string): l is CoreLocale {
 async function ensureOverlay(lang: string): Promise<Overlay | null> {
   if (overlays[lang] !== undefined) return overlays[lang] ?? null;
   try {
-    const r = await fetch(`./locales/${encodeURIComponent(lang)}.json`, { cache: 'no-cache' });
+    const r = await fetch(appUrl(`locales/${encodeURIComponent(lang)}.json`), { cache: 'no-cache' });
     overlays[lang] = r.ok ? ((await r.json()) as Overlay) : null;
   } catch {
     overlays[lang] = null;
@@ -2184,7 +2275,7 @@ function ensurePages(): void {
   pagesRequested = true;
   void (async () => {
     try {
-      const r = await fetch('./locales/pages.json', { cache: 'no-cache' });
+      const r = await fetch(appUrl('locales/pages.json'), { cache: 'no-cache' });
       if (!r.ok) return;
       const data = (await r.json()) as { pages?: PagesCatalog };
       if (data && typeof data.pages === 'object' && data.pages) {
@@ -2225,7 +2316,7 @@ export let locale: Locale = (shellLang ? null : htmlLang()) ?? readStored() ?? B
 // Baked chrome (widget dictionaries) exists only in the core languages —
 // non-core locales read their chrome via the overlay/en fallback chains.
 export let coreLocale: CoreLocale = isCore(locale) ? locale : 'en';
-document.documentElement.lang = locale;
+if (!EMBEDDED) document.documentElement.lang = locale;
 if (!isCore(locale)) {
   // Overlay locale from a previous session: load it, then re-render; if it
   // is gone, fall back to the build locale and clean the stale cache.
@@ -2254,7 +2345,7 @@ function applyLocale(next: Locale) {
   locale = next;
   coreLocale = isCore(next) ? next : 'en';
   if (next !== BUILD_LOCALE) ensurePages();
-  document.documentElement.lang = next;
+  if (!EMBEDDED) document.documentElement.lang = next;
   listeners.forEach((fn) => fn());
 }
 
@@ -2283,16 +2374,20 @@ export function setLocale(next: Locale) {
 // Follow platform-initiated switches LIVE — same MutationObserver contract
 // the la-widgets use. applyLocale is a no-op for our own writes (same value).
 if (typeof MutationObserver !== 'undefined') {
-  new MutationObserver(() => {
-    const next = htmlLang();
-    if (next && next !== locale) {
-      void (async () => {
-        if (await requestLocale(next)) {
-          try { localStorage.setItem(STORAGE_KEY, next); } catch { /* private mode */ }
-        }
-      })();
-    }
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  whileMounted(() => {
+    const observer = new MutationObserver(() => {
+      const next = htmlLang();
+      if (next && next !== locale) {
+        void (async () => {
+          if (await requestLocale(next)) {
+            try { localStorage.setItem(STORAGE_KEY, next); } catch { /* private mode */ }
+          }
+        })();
+      }
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    return () => observer.disconnect();
+  });
 }
 
 // The /user response fetched below also carries the profile's first name —
@@ -2365,7 +2460,7 @@ export function initPublicLocale() {
     coreLocale = BUILD_LOCALE;
   }
   if (locale !== BUILD_LOCALE) ensurePages();
-  document.documentElement.lang = locale;
+  if (!EMBEDDED) document.documentElement.lang = locale;
 }
 
 // ── Text lookup ────────────────────────────────────────────────────

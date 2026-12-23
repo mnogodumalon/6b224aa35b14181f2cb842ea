@@ -357,7 +357,7 @@ export function BienenvoelkerDialog({ open, onClose, onSubmit, defaultValues, re
         <Label htmlFor="volksbezeichnung">{labelFor('volksbezeichnung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="volksbezeichnung"
-          placeholder="z. B. Volk Sonnenhang 1"
+          placeholder=""
           value={fields.volksbezeichnung ?? ''}
           onChange={e => setFields(f => ({ ...f, volksbezeichnung: e.target.value }))}
           required
@@ -372,7 +372,7 @@ export function BienenvoelkerDialog({ open, onClose, onSubmit, defaultValues, re
         <Label htmlFor="standort">{labelFor('standort')}</Label>
         <Combobox
           id="standort"
-          placeholder="Welcher Standort?"
+          placeholder=""
           items={standorteListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('standorte', r.fields as Record<string, unknown>) || r.record_id,
@@ -389,7 +389,7 @@ export function BienenvoelkerDialog({ open, onClose, onSubmit, defaultValues, re
         <Label htmlFor="stocknummer">{labelFor('stocknummer')}</Label>
         <Input
           id="stocknummer"
-          placeholder="z. B. ST-042"
+          placeholder=""
           value={fields.stocknummer ?? ''}
           onChange={e => setFields(f => ({ ...f, stocknummer: e.target.value }))}
         />
@@ -476,7 +476,7 @@ export function BienenvoelkerDialog({ open, onClose, onSubmit, defaultValues, re
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'koenigin_baujahr')}
-          placeholder="z. B. 2024"
+          placeholder=""
           value={fields.koenigin_baujahr !== undefined ? fields.koenigin_baujahr : (computedValues['koenigin_baujahr'] ?? '')}
           onChange={e => setFields(f => ({ ...f, koenigin_baujahr: clampNumberValue(formEnhancements, 'koenigin_baujahr', e.target.value) }))}
         />
@@ -536,7 +536,7 @@ export function BienenvoelkerDialog({ open, onClose, onSubmit, defaultValues, re
         <Label htmlFor="bemerkungen">{labelFor('bemerkungen')}</Label>
         <Textarea
           id="bemerkungen"
-          placeholder="Besonderheiten zum Volk"
+          placeholder=""
           value={fields.bemerkungen ?? ''}
           onChange={e => setFields(f => ({ ...f, bemerkungen: e.target.value }))}
           rows={3}

@@ -392,7 +392,7 @@ export function StandorteDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="bezeichnung">{labelFor('bezeichnung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="bezeichnung"
-          placeholder="z. B. Bienenstand Waldrand"
+          placeholder=""
           value={fields.bezeichnung ?? ''}
           onChange={e => setFields(f => ({ ...f, bezeichnung: e.target.value }))}
           required
@@ -407,7 +407,7 @@ export function StandorteDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="strasse">{labelFor('strasse')}</Label>
         <Input
           id="strasse"
-          placeholder="z. B. Lindenweg"
+          placeholder=""
           value={fields.strasse ?? ''}
           onChange={e => onAddressFieldChange("strasse", e.target.value)}
         />
@@ -418,7 +418,7 @@ export function StandorteDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="hausnummer">{labelFor('hausnummer')}</Label>
         <Input
           id="hausnummer"
-          placeholder="z. B. 12a"
+          placeholder=""
           value={fields.hausnummer ?? ''}
           onChange={e => onAddressFieldChange("hausnummer", e.target.value)}
         />
@@ -429,7 +429,7 @@ export function StandorteDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="plz">{labelFor('plz')}</Label>
         <Input
           id="plz"
-          placeholder="z. B. 79098"
+          placeholder=""
           value={fields.plz ?? ''}
           onChange={e => onAddressFieldChange("plz", e.target.value)}
         />
@@ -440,7 +440,7 @@ export function StandorteDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="ort">{labelFor('ort')}</Label>
         <Input
           id="ort"
-          placeholder="z. B. Freiburg"
+          placeholder=""
           value={fields.ort ?? ''}
           onChange={e => onAddressFieldChange("ort", e.target.value)}
         />
@@ -513,7 +513,7 @@ export function StandorteDialog({ open, onClose, onSubmit, defaultValues, record
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'anzahl_stoecke')}
-          placeholder="z. B. 12"
+          placeholder=""
           value={fields.anzahl_stoecke !== undefined ? fields.anzahl_stoecke : (computedValues['anzahl_stoecke'] ?? '')}
           onChange={e => setFields(f => ({ ...f, anzahl_stoecke: clampNumberValue(formEnhancements, 'anzahl_stoecke', e.target.value) }))}
         />
@@ -524,7 +524,7 @@ export function StandorteDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="notizen">{labelFor('notizen')}</Label>
         <Textarea
           id="notizen"
-          placeholder="Besonderheiten zum Standort"
+          placeholder=""
           value={fields.notizen ?? ''}
           onChange={e => setFields(f => ({ ...f, notizen: e.target.value }))}
           rows={3}

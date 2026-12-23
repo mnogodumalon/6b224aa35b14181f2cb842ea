@@ -324,7 +324,7 @@ export function HonigprodukteDialog({ open, onClose, onSubmit, defaultValues, re
         <Label htmlFor="artikelnummer">{labelFor('artikelnummer')}</Label>
         <Input
           id="artikelnummer"
-          placeholder="z. B. HO-2026-001"
+          placeholder=""
           value={fields.artikelnummer ?? ''}
           onChange={e => setFields(f => ({ ...f, artikelnummer: e.target.value }))}
         />
@@ -337,7 +337,7 @@ export function HonigprodukteDialog({ open, onClose, onSubmit, defaultValues, re
           value={lookupKey(fields.honigsorte) ?? ''}
           onValueChange={v => setFields(f => ({ ...f, honigsorte: v === 'none' ? undefined : v as any }))}
         >
-          <SelectTrigger id="honigsorte" className="max-sm:h-11"><SelectValue placeholder="z. B. Blütenhonig, Waldhonig" /></SelectTrigger>
+          <SelectTrigger id="honigsorte" className="max-sm:h-11"><SelectValue placeholder="" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="none">—</SelectItem>
             <SelectItem value="bluetenhonig">{lookupLabel('honigprodukte', 'honigsorte', 'bluetenhonig') ?? 'Blütenhonig'}</SelectItem>
@@ -360,7 +360,7 @@ export function HonigprodukteDialog({ open, onClose, onSubmit, defaultValues, re
           value={lookupKey(fields.gebinde) ?? ''}
           onValueChange={v => setFields(f => ({ ...f, gebinde: v === 'none' ? undefined : v as any }))}
         >
-          <SelectTrigger id="gebinde" className="max-sm:h-11"><SelectValue placeholder="z. B. Glas 500 g, Eimer 5 kg" /></SelectTrigger>
+          <SelectTrigger id="gebinde" className="max-sm:h-11"><SelectValue placeholder="" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="none">—</SelectItem>
             <SelectItem value="glas_250g">{lookupLabel('honigprodukte', 'gebinde', 'glas_250g') ?? 'Glas 250 g'}</SelectItem>
@@ -385,7 +385,7 @@ export function HonigprodukteDialog({ open, onClose, onSubmit, defaultValues, re
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'preis_netto')}
-          placeholder="z. B. 6,50"
+          placeholder=""
           value={fields.preis_netto !== undefined ? fields.preis_netto : (computedValues['preis_netto'] ?? '')}
           onChange={e => setFields(f => ({ ...f, preis_netto: clampNumberValue(formEnhancements, 'preis_netto', e.target.value) }))}
         />
@@ -461,7 +461,7 @@ export function HonigprodukteDialog({ open, onClose, onSubmit, defaultValues, re
         <Label htmlFor="bezeichnung">{labelFor('bezeichnung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="bezeichnung"
-          placeholder="z. B. Sommerblütenhonig cremig"
+          placeholder=""
           value={fields.bezeichnung ?? ''}
           onChange={e => setFields(f => ({ ...f, bezeichnung: e.target.value }))}
           required

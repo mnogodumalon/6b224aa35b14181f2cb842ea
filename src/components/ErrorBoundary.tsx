@@ -1,8 +1,10 @@
+import { routeHash } from '@/lib/host';
 import { Component, type ReactNode, type ErrorInfo } from 'react';
 import * as Sentry from '@sentry/react';
 import { errorTags } from '@/lib/sentry';
 import { IconAlertTriangle, IconRefresh, IconTool, IconCheck } from '@tabler/icons-react';
 import { t } from '@/i18n';
+import { RepairOrReport } from '@/components/ReportError';
 
 const APPGROUP_ID = '6b224aa35b14181f2cb842ea';
 const REPAIR_ENDPOINT = '/claude/build/repair';
@@ -15,7 +17,7 @@ const REPAIR_ENDPOINT = '/claude/build/repair';
  *  to Sentry (tagged `public`), so nothing is lost on our side; the visitor
  *  just gets a plain retry. */
 function isPublicRoute(): boolean {
-  return window.location.hash.startsWith('#/public');
+  return routeHash().startsWith('#/public');
 }
 
 interface State {
@@ -124,7 +126,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
       // never reaches Playwright's `pageerror`, so an automated render check
       // has to look for this node in the DOM — React #310 took a whole
       // dashboard down while the build stayed green.
-      <div data-testid="error-boundary-fallback" className="flex flex-col items-center justify-center min-h-screen gap-4 p-8">
+      <div data-testid="error-boundary-fallback" className="flex flex-col items-center justify-center min-h-[var(--klar-page-height,100vh)] gap-4 p-8">
         <div className="w-12 h-12 rounded-2xl bg-destructive/10 flex items-center justify-center">
           {repairDone
             ? <IconCheck size={22} className="text-success" />
@@ -170,6 +172,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
                 <IconRefresh size={14} />
                 {t('repair_reload')}
               </button>
+              {/* repairing rewrites the application: an administrator's door; anybody else reports the error */}
+              <RepairOrReport error={this.state.error} repair={
               <button
                 onClick={this.handleRepair}
                 disabled={repairing}
@@ -179,7 +183,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
                   ? <span className="inline-block w-3.5 h-3.5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
                   : <IconTool size={14} />}
                 {repairing ? t('repair_running') : t('repair_text')}
-              </button>
+              </button>} />
             </>
           )}
         </div>

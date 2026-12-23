@@ -1,7 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { toast, Toaster } from 'sonner';
 import { useIsDark } from '@/lib/colorScheme';
+import { ownError, routeHash } from '@/lib/host';
 import { t } from '@/i18n';
+import { loadRights } from '@/lib/permissions';
+import { sendErrorReport } from '@/components/ReportError';
 
 
 /** Window `error` events that are notices, not failures — never a toast. */
@@ -176,17 +179,28 @@ export function ErrorBusProvider({ children }: { children: ReactNode }) {
     // A visitor on a public page is not the owner: no „Dashboard reparieren“
     // for them (audit 02.11.2026 — the offer started the repair agent with
     // the service key from a page anyone can open).
-    if (window.location.hash.startsWith('#/public')) {
+    if (routeHash().startsWith('#/public')) {
       toast.error(t('repair_error_title'), { description: err.detail || err.message || t('toast_bug_desc'), duration: TOAST_DURATION_MS });
       return;
     }
-    toast.error(t('repair_error_title'), {
-      description: err.detail || err.message || t('toast_bug_desc'),
-      action: {
-        label: t('repair_text'),
-        onClick: () => { void runRepair(err); },
-      },
-      duration: TOAST_DURATION_MS,
+    // repairing rewrites the application: an administrator's door (rights stage 1). Anybody else — and
+    // a person whose rights are unknown — reports the error instead.
+    void loadRights().then(rights => {
+      toast.error(t('repair_error_title'), {
+        description: err.detail || err.message || t('toast_bug_desc'),
+        action: rights?.admin === true
+          ? { label: t('repair_text'), onClick: () => { void runRepair(err); } }
+          : {
+              label: t('report_error'),
+              onClick: () => {
+                void sendErrorReport({ message: err.message || err.detail, stack: err.stack }).then(ok => {
+                  if (ok) toast.success(t('report_error_sent'));
+                  else toast.error(t('report_error_failed'));
+                });
+              },
+            },
+        duration: TOAST_DURATION_MS,
+      });
     });
   }, []);
 
@@ -213,6 +227,7 @@ export function ErrorBusProvider({ children }: { children: ReactNode }) {
         typeof reason === 'string' ? reason :
         'Unhandled rejection';
       const stack = reason instanceof Error ? (reason.stack ?? '') : '';
+      if (!ownError(stack)) return;
       emit({
         source: 'promise',
         message,
@@ -232,6 +247,7 @@ export function ErrorBusProvider({ children }: { children: ReactNode }) {
         console.warn('[ErrorBus] benign browser notice, not shown:', e.message);
         return;
       }
+      if (!ownError(e.error?.stack ?? '', e.filename ?? '')) return;
       emit({
         source: 'js',
         message: e.message,

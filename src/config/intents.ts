@@ -43,9 +43,9 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
-  { path: '/intents/rechnung-versenden', label: { de: 'Rechnung versenden', en: 'Send invoice' }, icon: IconSend, description: 'Eine Entwurfsrechnung als versendet markieren und das Fälligkeitsdatum setzen.' },
-  { path: '/intents/zahlung-erfassen', label: { de: 'Zahlung erfassen', en: 'Record payment' }, icon: IconCash, description: 'Den Zahlungseingang zu einer offenen Rechnung buchen.' },
-  { path: '/intents/honigernte-erfassen', label: { de: 'Honigernte erfassen', en: 'Record harvest' }, icon: IconBucketDroplet, description: 'Eine Ernte mit Standort, beteiligten Völkern, Sorte, Menge und Charge erfassen.' },
+  { path: '/intents/rechnung-versenden', label: { de: 'Rechnung versenden', en: 'Send invoice' }, icon: IconSend, description: { de: 'Eine Entwurfsrechnung als versendet markieren und das Fälligkeitsdatum setzen.', en: 'Mark a draft invoice as sent and set the due date.' } },
+  { path: '/intents/zahlung-erfassen', label: { de: 'Zahlung erfassen', en: 'Record payment' }, icon: IconCash, description: { de: 'Den Zahlungseingang zu einer offenen Rechnung buchen.', en: 'Record the payment received for an open invoice.' } },
+  { path: '/intents/honigernte-erfassen', label: { de: 'Honigernte erfassen', en: 'Record harvest' }, icon: IconBucketDroplet, description: { de: 'Eine Ernte mit Standort, beteiligten Völkern, Sorte, Menge und Charge erfassen.', en: 'Record a harvest with location, colonies involved, variety, quantity, and batch.' } },
   // </custom:intents>
 ];
 
@@ -65,5 +65,5 @@ export const INTENTS_PENDING = false;
  * pulsing "werden erstellt …" in every deployed Phase-1 bundle forever — no
  * code path redeploys Phase 1 without the flag (live 03.09.2026).
  */
-export const INTENTS_PENDING_SINCE: string | null = '2026-12-16T08:25:44+00:00';
+export const INTENTS_PENDING_SINCE: string | null = null;
 export const PENDING_MAX_MINUTES = 30;

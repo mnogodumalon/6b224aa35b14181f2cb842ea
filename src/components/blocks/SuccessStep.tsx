@@ -1,3 +1,4 @@
+import { goTo } from '@/lib/host';
 import { useEffect, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Button } from '@/components/ui/button';
 import { IconCheck, IconCircleCheck, IconCopy, IconPrinter } from '@tabler/icons-react';
@@ -193,7 +194,7 @@ export function SuccessStep({
 
   const go = (action: SuccessAction) => {
     if (action.onClick) action.onClick();
-    else if (action.href) window.location.href = action.href;
+    else if (action.href) goTo(action.href);
   };
 
   // A follow-up link to a flow this bundle does not have (a lane guessed its

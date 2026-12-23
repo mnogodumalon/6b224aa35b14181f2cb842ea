@@ -1,29 +1,36 @@
 import '@/lib/sentry';
 import '@/lib/stale-bundle';
 import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
-import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Outlet, Navigate, Routes, Route, useLocation, useParams } from 'react-router-dom';
 import { locale, onLocaleChange, syncProfileLocale, t } from '@/i18n';
+// the app's router under its old name: the update flow's App.tsx merge knows the tag `HashRouter`
+import { HashRouter } from '@/components/AppRouter';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { EMBEDDED, routeHash } from '@/lib/host';
 import { ErrorBusProvider } from '@/components/ErrorBus';
 import { IntentPolicyLoader } from '@/components/IntentPolicyLoader';
 import { FLOW_ENTITIES } from '@/config/plan';
+import { AdminOnly, loadRights } from '@/lib/permissions';
 // Lazy: the dashboard's chrome and pages load only when a dashboard route is
 // opened. A visitor on #/public/:slug paid for all of it (header, drawer,
 // overview, admin pages — 1068 KB main chunk, 3,8 s on a slow phone; P-2,
 // 03.11.2026) although the public page needs none of it.
 const Layout = lazy(() => import('@/components/Layout').then(m => ({ default: m.Layout })));
 const DashboardReady = lazy(() => import('@/pages/DashboardReady'));
+// lazy like the chrome: a public page needs neither (P-2)
+const RightsGate = lazy(() => import('@/components/RightsGate').then(m => ({ default: m.RightsGate })));
+const RightsGuard = lazy(() => import('@/components/RightsGuard').then(m => ({ default: m.RightsGuard })));
 const PublicPagesAdmin = lazy(() => import('@/pages/PublicPagesAdmin'));
 const PublicPageFields = lazy(() => import('@/pages/PublicPageFields'));
-const IntentFields = lazy(() => import('@/pages/IntentFields'));
-const IntentsAdmin = lazy(() => import('@/pages/IntentsAdmin'));
 const AppMap = lazy(() => import('@/pages/AppMap'));
 // Workbench sections (PLAN C2, O6): ReWe page widget + la-dock, the Klar elements come from the embeds.
 const ToolsPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.ToolsPage })));
 const FilesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.FilesPage })));
+const PublicPagesPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.PublicPagesPage })));
+const FlowsPage = lazy(() => import('@/pages/WorkbenchPage').then(m => ({ default: m.FlowsPage })));
 // <custom:imports>
-const IntentRechnungVersendenPage = lazy(() => import('@/pages/intents/RechnungVersendenPage'));
 import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentRechnungVersendenPage = lazy(() => import('@/pages/intents/RechnungVersendenPage'));
 const IntentZahlungErfassenPage = lazy(() => import('@/pages/intents/ZahlungErfassenPage'));
 const IntentHonigernteErfassenPage = lazy(() => import('@/pages/intents/HonigernteErfassenPage'));
 // </custom:imports>
@@ -31,6 +38,12 @@ const IntentHonigernteErfassenPage = lazy(() => import('@/pages/intents/Honigern
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
 // dashboard users never pay for them, anonymous visitors skip the dashboard.
 const PublicPage = lazy(() => import('@/pages/public/PublicPage'));
+
+/** The old field page of a flow (`#/verwaltung/ablaeufe/<slug>/felder`) → the flow's detail, tab „Felder“. */
+function FlowFieldsRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/ablaeufe/${encodeURIComponent(slug ?? '')}/felder`} replace />;
+}
 
 function RouteNotFound() {
   const { pathname } = useLocation();
@@ -42,7 +55,7 @@ function RouteNotFound() {
       <div className="max-w-xl mx-auto mt-16 rounded-[27px] bg-card shadow-lg p-8 space-y-3" role="alert" data-flow-not-built={flowSlug}>
         <h1 className="text-xl font-semibold tracking-tight">{t('nf_flow_title')}</h1>
         <p className="text-sm text-muted-foreground">{t('nf_flow_message')}</p>
-        <a href="#/verwaltung/anwendung" className="inline-flex text-sm font-medium text-primary hover:underline">{t('nf_flow_link')}</a>
+        <AdminOnly><a href="#/verwaltung/anwendung" className="inline-flex text-sm font-medium text-primary hover:underline">{t('nf_flow_link')}</a></AdminOnly>
       </div>
     );
   }
@@ -56,7 +69,7 @@ function RouteNotFound() {
 }
 
 // Language switch = full remount below the router: every t()/label lookup
-// re-evaluates, the la-* widgets re-read <html lang>. Sits inside HashRouter
+// re-evaluates, the la-* widgets re-read <html lang>. Sits inside the router
 // so the current route survives (it re-reads the URL hash).
 function LocaleGate({ children }: { children: React.ReactNode }) {
   // The i18n layer notifies for locale CHANGES and for catalog/overlay
@@ -71,12 +84,16 @@ function LocaleGate({ children }: { children: React.ReactNode }) {
   // Adopt the LA profile language (SSOT) — but never on public routes,
   // where the visitor's browser language governs (initPublicLocale).
   useEffect(() => {
-    if (!window.location.hash.startsWith('#/public')) void syncProfileLocale();
+    if (!routeHash().startsWith('#/public')) void syncProfileLocale();
   }, []);
   return <Fragment key={`${locale}:${gen}`}>{children}</Fragment>;
 }
 
 const APPGROUP_ID = '6b224aa35b14181f2cb842ea';
+
+// the start page waits for the rights (RightsGate): ask while the chrome's chunk still loads.
+// A public page asks nothing — loadRights answers there without a request.
+void loadRights();
 
 // The assistant (chat + Werkzeuge + code viewer) is platform chrome:
 // <la-klar-assistant>, loaded via /actions-agent/embed/embed.js (appended
@@ -87,7 +104,8 @@ const APPGROUP_ID = '6b224aa35b14181f2cb842ea';
 // the backstop, not the mechanism.
 function AssistantMount() {
   const location = useLocation();
-  if (location.pathname.startsWith('/public')) return null;
+  // the platform's app shell brings its own assistant
+  if (EMBEDDED || location.pathname.startsWith('/public')) return null;
   return <la-klar-assistant appgroup-id={APPGROUP_ID} />;
 }
 
@@ -105,13 +123,17 @@ export default function App() {
                   sheet): header, drawer and assistant stay away, the route still runs inside
                   the app (locale, error boundary, Sentry). Wired by
                   `node scripts/wire-intent.mjs --bare`, kept across updates (S-2). */}
+              {/* a flow wired --bare is still a flow: the page checks the rights for itself (rights stage 1) */}
+              <Route element={<Suspense fallback={null}><RightsGuard><Outlet /></RightsGuard></Suspense>}>
               {/* <custom:bare-routes> */}
               {/* </custom:bare-routes> */}
+              </Route>
               <Route element={<Suspense fallback={null}><Layout /></Suspense>}>
-                <Route index element={<DashboardReady />} />
-                <Route path="verwaltung/ablaeufe" element={<IntentsAdmin />} />
+                <Route index element={<RightsGate><DashboardReady /></RightsGate>} />
+                {/* „Abläufe verwalten“ is the workbench page „Abläufe“ now; old links land there */}
+                <Route path="verwaltung/ablaeufe" element={<Navigate to="/ablaeufe" replace />} />
                 <Route path="verwaltung/anwendung" element={<AppMap />} />
-                <Route path="verwaltung/ablaeufe/:slug/felder" element={<IntentFields />} />
+                <Route path="verwaltung/ablaeufe/:slug/felder" element={<FlowFieldsRedirect />} />
                 <Route path="verwaltung/oeffentliche-seiten" element={<PublicPagesAdmin />} />
                 <Route path="verwaltung/oeffentliche-seiten/:slug/felder" element={<PublicPageFields />} />
                 <Route path="werkzeuge" element={<ToolsPage />} />
@@ -120,7 +142,12 @@ export default function App() {
                 <Route path="dateien" element={<FilesPage />} />
                 <Route path="dateien/:appId/:identifier" element={<FilesPage />} />
                 {/* the list page only led to the admin page; old links land there */}
-                <Route path="oeffentliche-seiten" element={<Navigate to="/verwaltung/oeffentliche-seiten" replace />} />
+                <Route path="oeffentliche-seiten" element={<PublicPagesPage />} />
+                <Route path="oeffentliche-seiten/:appId/:slug" element={<PublicPagesPage />} />
+                <Route path="oeffentliche-seiten/:appId/:slug/:tab" element={<PublicPagesPage />} />
+                <Route path="ablaeufe" element={<FlowsPage />} />
+                <Route path="ablaeufe/:slug" element={<FlowsPage />} />
+                <Route path="ablaeufe/:slug/:tab" element={<FlowsPage />} />
                 {/* <custom:routes> */}
                 <Route path="intents/rechnung-versenden" element={<Suspense fallback={<DashboardSkeleton />}><IntentRechnungVersendenPage /></Suspense>} />
                 <Route path="intents/zahlung-erfassen" element={<Suspense fallback={<DashboardSkeleton />}><IntentZahlungErfassenPage /></Suspense>} />

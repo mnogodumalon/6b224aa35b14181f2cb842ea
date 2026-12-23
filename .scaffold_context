@@ -14,8 +14,10 @@ index.css is pre-generated with the shared design system. Do NOT edit it.
 src/config/ai-features.ts is editable — set AI_PHOTO_SCAN['Entity'] = true to enable photo scan in dialogs.
 NEVER use Bash cat/echo/heredoc for file operations — always use Read/Write/Edit tools.
 
-Generated 229 scaffold files:
+Generated 226 scaffold files:
   - src/App.tsx
+  - src/main.tsx
+  - src/components/AppRouter.tsx
   - src/i18n/index.ts
   - src/i18n/common.ts
   - src/components/ErrorBoundary.tsx
@@ -24,7 +26,6 @@ Generated 229 scaffold files:
   - src/types/la-widgets.d.ts
   - src/components/PageShell.tsx
   - src/pages/WorkbenchPage.tsx
-  - src/pages/DashboardOverview.tsx
   - src/pages/DashboardReady.tsx
   - src/components/DashboardStates.tsx
   - src/components/ConfirmDialog.tsx
@@ -55,13 +56,6 @@ Generated 229 scaffold files:
   - src/components/DatePicker.tsx
   - .placeholder-tasks.json
   - src/config/form-enhancements/types.ts
-  - src/config/form-enhancements/Standorte.ts
-  - src/config/form-enhancements/Bienenvoelker.ts
-  - src/config/form-enhancements/Honigernten.ts
-  - src/config/form-enhancements/Kunden.ts
-  - src/config/form-enhancements/Honigprodukte.ts
-  - src/config/form-enhancements/Rechnungen.ts
-  - src/config/form-enhancements/Rechnungspositionen.ts
   - scripts/parse-formulas.mjs
   - scripts/apply-placeholders.mjs
   - src/config/intents.ts
@@ -167,6 +161,7 @@ Generated 229 scaffold files:
   - src/index.css
   - src/lib/origin.ts
   - src/lib/colorScheme.ts
+  - src/lib/host.ts
   - src/lib/permissions.ts
   - src/components/ToolButton.tsx
   - src/lib/sentry.ts
@@ -174,7 +169,6 @@ Generated 229 scaffold files:
   - src/lib/ai.ts
   - src/components/VersionCheck.tsx
   - src/components/AttachmentsSection.tsx
-  - src/config/ai-features.ts
   - src/lib/formatters.ts
   - src/lib/polish.ts
   - src/hooks/useDashboardData.ts
@@ -198,6 +192,10 @@ Generated 229 scaffold files:
   - src/lib/appMap.ts
   - src/pages/AppMap.tsx
   - src/components/PlanNotice.tsx
+  - src/components/RightsGuard.tsx
+  - src/components/RightsGate.tsx
+  - src/pages/OwnArea.tsx
+  - src/components/ReportError.tsx
   - src/hooks/usePageJobs.ts
   - src/components/PageJobStatus.tsx
   - src/types/enriched.ts
@@ -242,7 +240,6 @@ Generated 229 scaffold files:
   - src/components/EntityCrud.tsx
   - src/types/leaflet-plugins.d.ts
   - .lane-context.md
-  - src/theme/custom-colors.css
   - scripts/check-scheme.mjs
 
 ## The enrich() output contract

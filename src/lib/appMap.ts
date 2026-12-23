@@ -4,6 +4,8 @@
 // application through its channel.
 
 const APPGROUP_ID = '6b224aa35b14181f2cb842ea';
+import { routeHash } from '@/lib/host';
+
 const BASE = '/claude/orchestrate';
 
 export type LineSource = { kind: 'plan' | 'tool_metadata' | 'tool_listing' | 'planner' | 'agent_note'; path: string };
@@ -287,7 +289,7 @@ export interface AnswerResult {
  *  wrong. No page job, no proposal: it becomes a finding for us (Sentry, area
  *  owner_report) and a note in the application's state. */
 export async function sendOwnerReport(text: string): Promise<void> {
-  const hash = typeof window !== 'undefined' ? window.location.hash : '';
+  const hash = typeof window !== 'undefined' ? routeHash() : '';
   const res = await fetch(`${BASE}/${encodeURIComponent(APPGROUP_ID)}/reports`, {
     method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text: text.slice(0, 500), route: hash.slice(0, 200) }),

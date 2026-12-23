@@ -979,7 +979,7 @@ if (gridIdx >= 0) {
       if (RECORD_VIEWS[file]) {
         const code = stripCommentsKeepLayout(vsrc);
         if (!/get\(\s*['"]record['"]\s*\)/.test(code)) {
-          errors.push(`${file}: this view shows ONE record — read it from the address (new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('record')) and say „Bitte über die Übersicht öffnen“ without it.`);
+          errors.push(`${file}: this view shows ONE record — read it from the address (import { routeHash } from '@/lib/host'; new URLSearchParams(routeHash().split('?')[1] ?? '').get('record')) and say „Bitte über die Übersicht öffnen“ without it.`);
         }
         if (/\.records\[0\]/.test(code) && !/\blimit\s*:\s*1\b/.test(code)) {
           errors.push(`${file}: \`records[0]\` picks the first record app-wide — this view shows the record ?record= names (records.find(r => r.record_id === pinned)).`);

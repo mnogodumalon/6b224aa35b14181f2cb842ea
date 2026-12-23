@@ -1,4 +1,5 @@
 import { IconAlertCircle } from '@tabler/icons-react';
+import { byId } from '@/lib/host';
 import { tp } from '@/i18n';
 import type { StepForm } from '@/lib/journey/useStepForm';
 
@@ -18,7 +19,7 @@ export interface FieldErrorSummaryProps {
 }
 
 function focusField(fieldId: string) {
-  const el = document.getElementById(fieldId);
+  const el = byId(fieldId);
   if (!el) return;
   (el as HTMLElement).focus();
   el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });

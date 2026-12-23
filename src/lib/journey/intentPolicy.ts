@@ -14,6 +14,7 @@
  * Deliberately NOT re-exported from the journey barrel: page code never
  * calls this — the loader and the admin pages import the module directly.
  */
+import { appBase } from '@/lib/host';
 import { setFieldPolicy, setPickPolicy, type FieldPolicy, type PickPolicy } from './policy';
 
 export interface IntentPoliciesArtifact {
@@ -26,7 +27,7 @@ let cache: Promise<IntentPoliciesArtifact | null> | null = null;
 /** ./intent-policies.json, fetched once per page load (force = again). */
 export function loadIntentPolicies(force = false): Promise<IntentPoliciesArtifact | null> {
   if (!cache || force) {
-    const base = window.location.href.split('#')[0];
+    const base = appBase();
     cache = fetch(new URL('intent-policies.json', base).toString(), { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null))
       .then(cfg => (cfg && typeof cfg === 'object' && cfg.flows && typeof cfg.flows === 'object' ? cfg as IntentPoliciesArtifact : null))
