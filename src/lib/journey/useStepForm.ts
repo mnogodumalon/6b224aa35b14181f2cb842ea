@@ -26,7 +26,7 @@ import { t, tp } from '@/i18n';
 import { rangeIsFree } from '@/components/blocks/AvailabilityRangePicker';
 import { formatFieldValue, formatRange, type RangeUnit } from './format';
 import { isUploadValue } from './upload';
-import { FIELD_RULES, isEmptyValue, isUnfilled, labelOf, optionsOf, type EntityKey, type FieldRule, type RecordFieldKey } from './rules';
+import { FIELD_RULES, SHAPES, isEmptyValue, isUnfilled, labelOf, optionsOf, type EntityKey, type FieldRule, type RecordFieldKey } from './rules';
 import { requiredMessage } from './messages';
 import { occupancyRuleOf } from './occupancy';
 import { isHiddenByPolicy, policyRequired } from './policy';
@@ -109,6 +109,14 @@ export interface StepFormOptions {
    *  is an instruction („Bitte … eingeben.“), and a page may say it better. */
   messages?: Record<string, string | FieldMessages>;
   initial?: FormValues;
+  /** A record this flow creates only IF the person fills something — the „or create a new one“ next
+   *  to a pick. While every field is empty the form asks for nothing: no field is required, it
+   *  validates, and it has no answers for the review. With the first value its required fields count.
+   *  (Live 23.12.2026: customer and bicycle picked from the list, and the review still listed the new
+   *  customer's first name as „Noch offen“ — the confirm stayed locked, a dead end.)
+   *  A list names the fields that BEGIN the record — what the person types; a pick the form carries
+   *  (the new bicycle's customer, chosen a step earlier) is no beginning. `true`: every field. */
+  optional?: boolean | string[];
   /** Prefix for element ids (default: the entity key). */
   id?: string;
   /** Browser autofill of the person's OWN data (given-name, email, postal-code, …
@@ -466,8 +474,15 @@ export function useStepForm<E extends EntityKey>(entity: E, options: StepFormOpt
 
   const fieldId = useCallback((key: string) => `${formId}-${key}`, [formId]);
   const errorId = useCallback((key: string) => `${formId}-${key}-error`, [formId]);
+  // an optional form nobody filled is not there (read from the refs: a click right after a change sees it)
+  const untouchedOptional = (): boolean => {
+    if (!options.optional) return false;
+    const begins = Array.isArray(options.optional) ? options.optional : keysRef.current;
+    return !begins.some(k => !isEmptyValue(valuesRef.current[k]));
+  };
   const isRequired = useCallback(
     (key: string) =>
+      untouchedOptional() ? false :
       policyRequired(entity, key) ?? requiredOverride[key] ?? (key === occupancyResource && keys.includes(key) ? true : rules[key]?.required ?? false),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [requiredOverride, rules, occupancyResource, keys, entity, policyVersion],
@@ -530,9 +545,19 @@ export function useStepForm<E extends EntityKey>(entity: E, options: StepFormOpt
           const nights = Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
           const min = asTo.opts.minNights ?? 1;
           if (nights < min) return rangeUnitOf(asTo.opts) === 'nights' ? tp('v_min_nights', min, { n: min }) : tp('v_min_days', min + 1, { n: min + 1 });
-          if (asTo.opts.blocked && asTo.opts.blocked.length && !rangeIsFree(a, b, asTo.opts.blocked)) {
+          if (asTo.opts.blocked && asTo.opts.blocked.length && !rangeIsFree(a, b, asTo.opts.blocked, rangeUnitOf(asTo.opts) === 'days' ? 'days' : 'nights')) {
             return t('v_range_blocked');
           }
+        }
+      } else {
+        // Two date fields that are one period by their names, asked as two plain fields (no range
+        // picker): an end BEFORE its start is never an answer (production, 24.12.2026: an event from
+        // 31.12. 19:00 to 30.12. 09:00 was saved). With a time on both, the time counts.
+        const pair = (SHAPES[entity] ?? []).find(s => s.kind === 'range' && s.paired && s.to === key);
+        const from = pair && pair.kind === 'range' && keys.includes(pair.from as never) ? vals[pair.from] : undefined;
+        if (pair && pair.kind === 'range' && !isEmptyValue(from)) {
+          const n = rule?.kind === 'datetime' && rules[pair.from]?.kind === 'datetime' ? 16 : 10;
+          if (String(v).slice(0, n) < String(from).slice(0, n)) return t('v_range_order', { from: labelOf(entity, pair.from), to: label });
         }
       }
       return undefined;
@@ -784,6 +809,9 @@ export function useStepForm<E extends EntityKey>(entity: E, options: StepFormOpt
   };
 
   const summary = (): SummaryItem[] => {
+    // An untouched optional form requires nothing, so its EMPTY fields fall out below by themselves.
+    // What it carries stays: the customer picked for a bicycle nobody entered is still an answer the
+    // person gave (0.0.708 returned nothing here and the picked customer left the review and the step marks).
     const values = valuesRef.current;
     const items: SummaryItem[] = [];
     const rangeByFrom = new Map<string, { from: string; to: string }>();

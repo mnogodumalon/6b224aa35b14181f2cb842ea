@@ -83,10 +83,8 @@ export function countOf(entity: string, n: number, many: string): string {
   return `${n} ${noun}`;
 }
 
-/** slug → the lists a flow writes (the plan's Schreibliste), for EVERY flow of
- *  the plan — an empty list is a flow that writes nothing. A flow that is not
- *  in here is one the plan does not know (or there is no plan): only an
- *  administrator runs it (lib/permissions.ts `mayRun`, the service's rule). */
+/** slug → the lists a flow writes (the plan's Schreibliste). The nav leaves a
+ *  flow out for a user who may not write one of them (lib/permissions.ts). */
 export const FLOW_ENTITIES: Record<string, string[]> = {
   "rechnung-versenden": [
     "rechnungen"

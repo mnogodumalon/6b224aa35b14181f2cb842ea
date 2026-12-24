@@ -4,7 +4,6 @@ import * as Sentry from '@sentry/react';
 import { errorTags } from '@/lib/sentry';
 import { IconAlertTriangle, IconRefresh, IconTool, IconCheck } from '@tabler/icons-react';
 import { t } from '@/i18n';
-import { RepairOrReport } from '@/components/ReportError';
 
 const APPGROUP_ID = '6b224aa35b14181f2cb842ea';
 const REPAIR_ENDPOINT = '/claude/build/repair';
@@ -150,7 +149,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           {repairDone ? (
             <button
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:bg-primary-hover transition-colors"
             >
               <IconRefresh size={14} />
               {t('repair_reload')}
@@ -158,7 +157,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           ) : isPublicRoute() ? (
             <button
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:bg-primary-hover transition-colors"
             >
               <IconRefresh size={14} />
               {t('repair_reload')}
@@ -172,18 +171,16 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
                 <IconRefresh size={14} />
                 {t('repair_reload')}
               </button>
-              {/* repairing rewrites the application: an administrator's door; anybody else reports the error */}
-              <RepairOrReport error={this.state.error} repair={
               <button
                 onClick={this.handleRepair}
                 disabled={repairing}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-primary-foreground px-3 py-1.5 text-sm font-medium hover:bg-primary-hover transition-colors disabled:opacity-50"
               >
                 {repairing
                   ? <span className="inline-block w-3.5 h-3.5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
                   : <IconTool size={14} />}
                 {repairing ? t('repair_running') : t('repair_text')}
-              </button>} />
+              </button>
             </>
           )}
         </div>

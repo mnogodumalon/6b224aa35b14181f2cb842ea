@@ -98,7 +98,13 @@ export function Combobox({
   }, [open]);
 
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 30);
+    if (!open) return;
+    // The list hangs below the field INSIDE whatever scrolls (a dialog's body): near the bottom of a short
+    // dialog it opened cut off, with nothing saying there was more. Bring it into view once it is there.
+    setTimeout(() => {
+      inputRef.current?.focus();
+      popRef.current?.scrollIntoView?.({ block: 'nearest' });
+    }, 30);
   }, [open]);
 
   function handleKey(e: React.KeyboardEvent) {
@@ -124,11 +130,10 @@ export function Combobox({
         id={id}
         type="button"
         disabled={disabled}
+        aria-invalid={invalid || undefined}
         onClick={() => !disabled && setOpen(o => !o)}
-        className={`flex h-10 max-sm:h-12 w-full items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm
-          ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2
-          disabled:cursor-not-allowed disabled:opacity-50
-          ${invalid ? 'border-destructive' : 'border-input'}`}
+        data-klar-field=""
+        className={`klar-input-field flex max-sm:h-12 w-full items-center gap-2 text-left disabled:cursor-not-allowed disabled:text-muted-foreground${invalid ? ' border-destructive' : ''}`}
       >
         {selected ? (
           <>
@@ -327,7 +332,13 @@ export function MultiCombobox({
     return () => document.removeEventListener('mousedown', onDocClick);
   }, [open]);
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 30);
+    if (!open) return;
+    // The list hangs below the field INSIDE whatever scrolls (a dialog's body): near the bottom of a short
+    // dialog it opened cut off, with nothing saying there was more. Bring it into view once it is there.
+    setTimeout(() => {
+      inputRef.current?.focus();
+      popRef.current?.scrollIntoView?.({ block: 'nearest' });
+    }, 30);
   }, [open]);
 
   function toggle(itemId: string) {

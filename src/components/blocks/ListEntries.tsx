@@ -23,6 +23,8 @@ export interface ListEntriesList {
   entries: { id: string; rows: SummaryItem[] }[];
   count: number;
   label: string;
+  /** „Weiter“ was pressed without an entry (the hook sets it). */
+  missing?: boolean;
   add(): boolean;
   remove(id: string): void;
   edit(id: string): void;
@@ -44,7 +46,7 @@ export function ListEntries({ list, children, addLabel }: ListEntriesProps) {
         {addLabel ?? t('le_add')}
       </Button>
       {list.count > 0 ? (
-        <ol className="divide-y divide-border rounded-[27px] bg-card shadow-lg overflow-hidden" aria-label={t('le_list', { entity: list.label })}>
+        <ol className="divide-y divide-border rounded-2xl bg-card shadow-lg overflow-hidden" aria-label={t('le_list', { entity: list.label })}>
           {list.entries.map((e, i) => (
             <li key={e.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3">
               <span className="text-sm text-muted-foreground">{i + 1}.</span>
@@ -52,10 +54,10 @@ export function ListEntries({ list, children, addLabel }: ListEntriesProps) {
                 {e.rows.map(r => `${r.label}: ${r.value}`).join(' · ')}
               </span>
               <span className="flex gap-3">
-                <button type="button" onClick={() => list.edit(e.id)} className="text-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded">
+                <button type="button" onClick={() => list.edit(e.id)} className="text-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm">
                   {t('le_edit')}
                 </button>
-                <button type="button" onClick={() => list.remove(e.id)} className="text-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded">
+                <button type="button" onClick={() => list.remove(e.id)} className="text-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm">
                   {t('le_remove')}
                 </button>
               </span>
@@ -63,7 +65,9 @@ export function ListEntries({ list, children, addLabel }: ListEntriesProps) {
           ))}
         </ol>
       ) : (
-        <p className="text-sm text-muted-foreground">{t('le_empty')}</p>
+        list.missing
+          ? <p role="alert" className="text-sm font-medium text-destructive">{t('le_need_one')}</p>
+          : <p className="text-sm text-muted-foreground">{t('le_empty')}</p>
       )}
     </div>
   );

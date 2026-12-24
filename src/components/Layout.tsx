@@ -3,12 +3,9 @@ import { IconAlertCircle } from '@tabler/icons-react';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { IntentsNav } from '@/components/IntentsNav';
-import { INTENTS } from '@/config/intents';
 import { Button } from '@/components/ui/button';
 import { VersionCheck } from '@/components/VersionCheck';
 import { PlanNotice } from '@/components/PlanNotice';
-import { RightsGuard } from '@/components/RightsGuard';
-import { usePermissions } from '@/lib/permissions';
 // Sprachwechsel kommt aus der Plattform-Topnav: sie schreibt <html lang>,
 // src/i18n beobachtet das Attribut und LocaleGate remountet den Baum.
 import { t, appgroupLabel } from '@/i18n';
@@ -31,8 +28,6 @@ const WORKBENCH_ROWS: ReadonlyArray<readonly [string, readonly string[]]> = [
 export function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
-  // the doors that change the application are an administrator's (rights stage 1)
-  const perms = usePermissions();
   const [authError, setAuthError] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
   const [embeddedFooter] = useState(() => shellFooter());
@@ -177,9 +172,6 @@ export function Layout() {
               pages) and the Workbench row „Dateien“ (actions-agent embed). The
               Klar rows decide label, link, badge and `hidden` themselves; Layout
               only sets `active` (effect above). */}
-          {/* the whole section goes with it: for that person the platform's dashboard link and the
-              files row draw nothing either, and the word „Inhalte“ stood alone (measured 22.12.2026) */}
-          {!perms.locked && (
           <la-nav-section type="secondary" label={t('content_section')}>
             <la-dashboard-link-widget ref={dashboardLinkRef} app-id={APP_ID} />
             {/* dense = kleinere Unterpunkt-Schrift (setzt --la-nav-text-size
@@ -189,7 +181,6 @@ export function Layout() {
             </la-nav-section>
             <la-klar-files-nav appgroup-id={APPGROUP_ID} />
           </la-nav-section>
-          )}
 
           {/* Produktivität: the flows, then the Workbench rows „Werkzeuge“
               (actions-agent embed) and „Öffentliche Seiten“ (claude-service
@@ -198,13 +189,9 @@ export function Layout() {
               into a primary section like the Datenverwaltung — the shell shows
               the same flows as the expandable row la-klar-flows-nav. */}
           <la-nav-section type="secondary" label={t('productivity_section')}>
-            {/* no empty group: somebody who may run no flow and is no administrator has no row in it
-                (measured 22.12.2026: a heading with an arrow and nothing behind it) */}
-            {(perms.admin || INTENTS.some(i => perms.canRun(i.path.replace(/\/+$/, '').split('/').pop() ?? ''))) && (
             <la-nav-section type="primary" label={t('intents_heading')} icon="IconRoute" dense="">
               <IntentsNav />
             </la-nav-section>
-            )}
             <la-klar-tools-nav appgroup-id={APPGROUP_ID} />
             <la-klar-public-pages-nav appgroup-id={APPGROUP_ID} />
           </la-nav-section>
@@ -255,8 +242,8 @@ export function Layout() {
             </div>
           ) : (
             <>
-              {location.pathname === '/' && perms.admin && <PlanNotice />}
-              <RightsGuard><Outlet /></RightsGuard>
+              {location.pathname === '/' && <PlanNotice />}
+              <Outlet />
             </>
           )}
         </main>

@@ -1,7 +1,7 @@
 import '@/lib/sentry';
 import '@/lib/stale-bundle';
 import { Fragment, lazy, Suspense, useEffect, useState } from 'react';
-import { Outlet, Navigate, Routes, Route, useLocation, useParams } from 'react-router-dom';
+import { Navigate, Routes, Route, useLocation, useParams } from 'react-router-dom';
 import { locale, onLocaleChange, syncProfileLocale, t } from '@/i18n';
 // the app's router under its old name: the update flow's App.tsx merge knows the tag `HashRouter`
 import { HashRouter } from '@/components/AppRouter';
@@ -10,16 +10,12 @@ import { EMBEDDED, routeHash } from '@/lib/host';
 import { ErrorBusProvider } from '@/components/ErrorBus';
 import { IntentPolicyLoader } from '@/components/IntentPolicyLoader';
 import { FLOW_ENTITIES } from '@/config/plan';
-import { AdminOnly, loadRights } from '@/lib/permissions';
 // Lazy: the dashboard's chrome and pages load only when a dashboard route is
 // opened. A visitor on #/public/:slug paid for all of it (header, drawer,
 // overview, admin pages — 1068 KB main chunk, 3,8 s on a slow phone; P-2,
 // 03.11.2026) although the public page needs none of it.
 const Layout = lazy(() => import('@/components/Layout').then(m => ({ default: m.Layout })));
 const DashboardReady = lazy(() => import('@/pages/DashboardReady'));
-// lazy like the chrome: a public page needs neither (P-2)
-const RightsGate = lazy(() => import('@/components/RightsGate').then(m => ({ default: m.RightsGate })));
-const RightsGuard = lazy(() => import('@/components/RightsGuard').then(m => ({ default: m.RightsGuard })));
 const PublicPagesAdmin = lazy(() => import('@/pages/PublicPagesAdmin'));
 const PublicPageFields = lazy(() => import('@/pages/PublicPageFields'));
 const AppMap = lazy(() => import('@/pages/AppMap'));
@@ -52,15 +48,15 @@ function RouteNotFound() {
   const flowSlug = /^\/intents\/([a-z0-9-]+)\/?$/.exec(pathname)?.[1];
   if (flowSlug && Object.prototype.hasOwnProperty.call(FLOW_ENTITIES, flowSlug)) {
     return (
-      <div className="max-w-xl mx-auto mt-16 rounded-[27px] bg-card shadow-lg p-8 space-y-3" role="alert" data-flow-not-built={flowSlug}>
+      <div className="max-w-xl mx-auto mt-16 rounded-2xl bg-card shadow-lg p-8 space-y-3" role="alert" data-flow-not-built={flowSlug}>
         <h1 className="text-xl font-semibold tracking-tight">{t('nf_flow_title')}</h1>
         <p className="text-sm text-muted-foreground">{t('nf_flow_message')}</p>
-        <AdminOnly><a href="#/verwaltung/anwendung" className="inline-flex text-sm font-medium text-primary hover:underline">{t('nf_flow_link')}</a></AdminOnly>
+        <a href="#/verwaltung/anwendung" className="inline-flex text-sm font-medium text-primary hover:underline">{t('nf_flow_link')}</a>
       </div>
     );
   }
   return (
-    <div className="max-w-xl mx-auto mt-16 rounded-[27px] bg-card shadow-lg p-8 space-y-3" role="alert">
+    <div className="max-w-xl mx-auto mt-16 rounded-2xl bg-card shadow-lg p-8 space-y-3" role="alert">
       <h1 className="text-xl font-semibold tracking-tight">{t('nf_title')}</h1>
       <p className="text-sm text-muted-foreground break-all">{t('nf_message', { path: pathname })}</p>
       <a href="#/" className="inline-flex text-sm font-medium text-primary hover:underline">{t('nf_back')}</a>
@@ -91,10 +87,6 @@ function LocaleGate({ children }: { children: React.ReactNode }) {
 
 const APPGROUP_ID = '6b224aa35b14181f2cb842ea';
 
-// the start page waits for the rights (RightsGate): ask while the chrome's chunk still loads.
-// A public page asks nothing — loadRights answers there without a request.
-void loadRights();
-
 // The assistant (chat + Werkzeuge + code viewer) is platform chrome:
 // <la-klar-assistant>, loaded via /actions-agent/embed/embed.js (appended
 // dynamically in index.html). Own shadow DOM, own styling. Mounted OUTSIDE
@@ -123,13 +115,10 @@ export default function App() {
                   sheet): header, drawer and assistant stay away, the route still runs inside
                   the app (locale, error boundary, Sentry). Wired by
                   `node scripts/wire-intent.mjs --bare`, kept across updates (S-2). */}
-              {/* a flow wired --bare is still a flow: the page checks the rights for itself (rights stage 1) */}
-              <Route element={<Suspense fallback={null}><RightsGuard><Outlet /></RightsGuard></Suspense>}>
               {/* <custom:bare-routes> */}
               {/* </custom:bare-routes> */}
-              </Route>
               <Route element={<Suspense fallback={null}><Layout /></Suspense>}>
-                <Route index element={<RightsGate><DashboardReady /></RightsGate>} />
+                <Route index element={<DashboardReady />} />
                 {/* „Abläufe verwalten“ is the workbench page „Abläufe“ now; old links land there */}
                 <Route path="verwaltung/ablaeufe" element={<Navigate to="/ablaeufe" replace />} />
                 <Route path="verwaltung/anwendung" element={<AppMap />} />

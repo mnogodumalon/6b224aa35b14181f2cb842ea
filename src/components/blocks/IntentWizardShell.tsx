@@ -10,7 +10,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { AdminOnly } from '@/lib/permissions';
 import { usePublicWizardColumn } from '@/lib/journey/publicColumn';
 import { usePolicyVersion } from '@/lib/journey/usePolicy';
 import { withRecordNames } from '@/lib/journey/recordLabels';
@@ -33,6 +32,7 @@ import { t, tp } from '@/i18n';
 import { byId, routeHash } from '@/lib/host';
 import {
   DRAFT_CLEARED_EVENT,
+  JOURNEY_RESET_EVENT,
   clearJourneyDraft,
   readJourneyDraft,
   claimJourneyDraft,
@@ -568,6 +568,8 @@ export function IntentWizardShell({
   const discardDraft = () => {
     if (draftKey) clearJourneyDraft(draftKey);
     forms?.forEach(f => f.reset());
+    // the runner's sent steps, the hook's targets and list entries belong to the discarded journey too
+    if (draftKey) window.dispatchEvent(new CustomEvent(JOURNEY_RESET_EVENT, { detail: draftKey }));
     setDraftInfo(null);
     setReturnTo(null);
     // NOT setStarted(false): the start screen shows once, then behind the
@@ -656,7 +658,7 @@ export function IntentWizardShell({
     surface ?? (forms && forms.length > 0 && !onPublicRoute ? 'card' : 'plain');
   const contentClass =
     resolvedSurface === 'card'
-      ? 'rounded-[27px] bg-card shadow-lg p-5 sm:p-8 outline-none space-y-4'
+      ? 'rounded-2xl bg-card shadow-lg p-5 sm:p-8 outline-none space-y-4'
       : 'outline-none space-y-4';
 
   return (
@@ -678,7 +680,7 @@ export function IntentWizardShell({
           )}
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              {title && <h1 className="text-2xl font-bold tracking-tight">{title}</h1>}
+              {title && <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>}
               {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
             </div>
             <div className="flex shrink-0 items-center gap-1">
@@ -686,13 +688,13 @@ export function IntentWizardShell({
                 described and changed („Deine Anwendung“, deep-linked to this
                 flow's group). Never on a public route: a visitor owns nothing. */}
             {draftKey && !onPublicRoute && (
-              <AdminOnly><a
+              <a
                 href={`#/verwaltung/anwendung?line=${encodeURIComponent(`intent:${draftKey}`)}`}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <IconAdjustmentsHorizontal size={16} aria-hidden="true" />
                 {t('wz_adjust')}
-              </a></AdminOnly>
+              </a>
             )}
             {intro && !showIntro && (
               <Button
@@ -758,7 +760,7 @@ export function IntentWizardShell({
                       {isDone ? <IconCheck size={14} stroke={2.5} /> : pos}
                     </span>
                     <span
-                      className={`text-[11px] sm:text-xs font-medium leading-tight text-center max-w-[4.5rem] sm:max-w-[7rem] ${
+                      className={`text-xs font-medium leading-tight text-center max-w-[4.5rem] sm:max-w-[7rem] ${
                         isCurrent ? 'text-primary' : 'text-muted-foreground'
                       }`}
                     >
@@ -808,7 +810,7 @@ export function IntentWizardShell({
         >
           {showIntro && intro ? (
             <div
-              className={`${resolvedSurface === 'card' ? '' : 'rounded-[27px] bg-card shadow-lg p-6 sm:p-8 '}space-y-8`}
+              className={`${resolvedSurface === 'card' ? '' : 'rounded-2xl bg-card shadow-lg p-6 sm:p-8 '}space-y-8`}
               data-journey-intro=""
             >
               {/* Headline zone — the header above already carries the title. */}
